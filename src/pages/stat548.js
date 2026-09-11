@@ -10,7 +10,7 @@ import gitWizard from '../pdfs/git_wizard.pdf';
 //];
 //const today = new Date();
 //const updated = today.getDate() + ' ' + monthNames[today.getMonth()] + ' ' + today.getFullYear();
-const updated = "6 August 2024";
+const updated = "10 September 2026";
 
 
 class PaperLi extends React.Component {
@@ -74,6 +74,9 @@ class Stat548 extends React.Component {
           <div className="row">
             <div className="col-sm-12">
               <Section>
+                <p>I am on parental leave through December 2026, so I will not be supervising qualifying papers this semester.</p>
+              </Section>
+              {/* <Section>
                 <p>
                   If you are interested in a qualifying paper with me,
                   please email me to schedule a one-on-one meeting.
@@ -102,15 +105,6 @@ class Stat548 extends React.Component {
                   More specifically, I'm interested in heuristic and approximate notions of uncertainty from machine learning models,
                   and how they can inform reliable and optimal downstream decisions within the contexts of experimental design and scientific discovery.
                 </p>
-
-                { /*
-                <p>
-                  In general, I aim to supervise projects (and students) who are interested in either theoretical or methodological projects.
-                  Consider which research style you would like to pursue under my supervision.
-                  (In either case, expect to do both math and coding!)
-                  I'm also happy to work with students who want to relate/apply/extend one of the qualifying papers to a specific subject domain.
-                </p>
-                */ }
               </Section>
 
               <Section>
@@ -319,7 +313,7 @@ class Stat548 extends React.Component {
                     Many parts of this document were derived/adapted/copied from Ben, Trevor, Marie, and Daniel. Thanks all!
                   </small>
                 </p>
-              </Section>
+              </Section>*/}
             </div>
           </div>
         </div>
