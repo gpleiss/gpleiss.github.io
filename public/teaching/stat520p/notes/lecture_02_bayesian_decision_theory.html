@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Geoff Pleiss">
+<meta name="dcterms.date" content="2026-12-11">
+
+<title>Lecture 2: Bayesian Decision Theory</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="lecture_02_bayesian_decision_theory_files/libs/clipboard/clipboard.min.js"></script>
+<script src="lecture_02_bayesian_decision_theory_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="lecture_02_bayesian_decision_theory_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="lecture_02_bayesian_decision_theory_files/libs/quarto-html/popper.min.js"></script>
+<script src="lecture_02_bayesian_decision_theory_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="lecture_02_bayesian_decision_theory_files/libs/quarto-html/anchor.min.js"></script>
+<link href="lecture_02_bayesian_decision_theory_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="lecture_02_bayesian_decision_theory_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="lecture_02_bayesian_decision_theory_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="lecture_02_bayesian_decision_theory_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="lecture_02_bayesian_decision_theory_files/libs/bootstrap/bootstrap-8ffd5f67044e5306d9846f29df41dda5.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link active" data-scroll-target="#learning-objectives">Learning Objectives</a></li>
+  <li><a href="#intro" id="toc-intro" class="nav-link" data-scroll-target="#intro">Intro</a>
+  <ul class="collapse">
+  <li><a href="#where-does-the-policy-come-from" id="toc-where-does-the-policy-come-from" class="nav-link" data-scroll-target="#where-does-the-policy-come-from">Where Does the Policy Come From?</a></li>
+  </ul></li>
+  <li><a href="#bayesian-decision-theory-bdt" id="toc-bayesian-decision-theory-bdt" class="nav-link" data-scroll-target="#bayesian-decision-theory-bdt">Bayesian Decision Theory (BDT)</a></li>
+  <li><a href="#bdt-for-single-decisions" id="toc-bdt-for-single-decisions" class="nav-link" data-scroll-target="#bdt-for-single-decisions">BDT for Single Decisions</a></li>
+  <li><a href="#bdt-for-sequential-decisions" id="toc-bdt-for-sequential-decisions" class="nav-link" data-scroll-target="#bdt-for-sequential-decisions">BDT for Sequential Decisions</a>
+  <ul class="collapse">
+  <li><a href="#the-utility-of-a-dataset" id="toc-the-utility-of-a-dataset" class="nav-link" data-scroll-target="#the-utility-of-a-dataset">The Utility of a Dataset</a></li>
+  <li><a href="#t-0" id="toc-t-0" class="nav-link" data-scroll-target="#t-0"><span class="math inline">\(T = 0\)</span></a></li>
+  <li><a href="#t-1" id="toc-t-1" class="nav-link" data-scroll-target="#t-1"><span class="math inline">\(T = 1\)</span></a></li>
+  <li><a href="#t-2" id="toc-t-2" class="nav-link" data-scroll-target="#t-2"><span class="math inline">\(T = 2\)</span></a></li>
+  <li><a href="#general-case" id="toc-general-case" class="nav-link" data-scroll-target="#general-case">General Case</a></li>
+  <li><a href="#cost-of-alpha_tmathcal-d_0" id="toc-cost-of-alpha_tmathcal-d_0" class="nav-link" data-scroll-target="#cost-of-alpha_tmathcal-d_0">Cost of <span class="math inline">\(\alpha^*_T(\mathcal D_0)\)</span></a></li>
+  <li><a href="#practical-solution-one-step-lookahead" id="toc-practical-solution-one-step-lookahead" class="nav-link" data-scroll-target="#practical-solution-one-step-lookahead">Practical Solution: One-Step Lookahead</a></li>
+  </ul></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Lecture 2: Bayesian Decision Theory</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Geoff Pleiss </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 11, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="learning-objectives" class="level2">
+<h2 class="anchored" data-anchor-id="learning-objectives">Learning Objectives</h2>
+<ol type="1">
+<li>State the Bayesian decision theory recipe (maximize posterior expected utility) and its guarantees.</li>
+<li>Apply it to a single decision (which recipe to launch), and explain when posterior uncertainty matters.</li>
+<li>Explain why sequential decisions are not a sequence of independent single decisions, and formulate them as maximizing the expected utility of the final dataset.</li>
+<li>Derive the Bellman equation for the optimal policy with a fixed budget, and explain why it is intractable.</li>
+<li>Explain how one-step lookahead gives a practical acquisition function, and why it explores automatically.</li>
+</ol>
+<p><strong>Reading:</strong> Garnett Ch. 5.</p>
+</section>
+<section id="intro" class="level2">
+<h2 class="anchored" data-anchor-id="intro">Intro</h2>
+<p>Last lecture, we built the BO loop for the cookie example. Every BO algorithm runs the same loop.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="The BO Loop">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The BO Loop
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Goal:</strong> <span class="math inline">\(\arg\max_{\boldsymbol x \in \mathcal X} f(\boldsymbol x)\)</span>, using a budget of <span class="math inline">\(T\)</span> evaluations of <span class="math inline">\(f\)</span>.<br> <strong>Given</strong> initial data <span class="math inline">\(\mathcal D_0\)</span>.<br> <strong>For</strong> <span class="math inline">\(i = 0, \ldots, T - 1\)</span>:</p>
+<ol type="1">
+<li><span class="math inline">\(\boldsymbol x_{i+1} \gets \mathrm{policy}(f \mid \mathcal D_i)\)</span>
+<ul>
+<li><strong>Decide</strong> which input to evaluate next, using our surrogate <span class="math inline">\(f \mid \mathcal D_i\)</span>.</li>
+<li>Every policy in this course maximizes an <strong>acquisition function</strong>: <span class="math display">\[
+\mathrm{policy}(f \mid \mathcal D_i) = \arg\max_{\boldsymbol x \in \mathcal X} \alpha(\boldsymbol x; \mathcal D_i)
+\]</span></li>
+</ul></li>
+<li><span class="math inline">\(y_{i+1} \gets \mathrm{observe}(\boldsymbol x_{i+1})\)</span>
+<ul>
+<li><strong>Observe</strong> the expensive blackbox function.</li>
+</ul></li>
+<li><span class="math inline">\(\mathcal D_{i+1} \gets \mathcal D_i \cup \{(\boldsymbol x_{i+1}, y_{i+1})\}\)</span><br> <span class="math inline">\(p(f \mid \mathcal D_{i+1}) \propto p\bigl(y_{i+1} \mid f(\boldsymbol x_{i+1})\bigr) \, p(f \mid \mathcal D_i)\)</span>
+<ul>
+<li><strong>Update</strong> the data and the surrogate: Bayes’ rule, with the old posterior as the new prior.</li>
+</ul></li>
+</ol>
+<p><strong>Return</strong> <span class="math inline">\(\mathcal D_T\)</span>, and make a final decision (e.g.&nbsp;which recipe to launch).</p>
+</div>
+</div>
+<section id="where-does-the-policy-come-from" class="level3">
+<h3 class="anchored" data-anchor-id="where-does-the-policy-come-from">Where Does the Policy Come From?</h3>
+<ul>
+<li>Last lecture, we used the UCB policy, which maximizes the UCB acquisition function: <span class="math display">\[
+\begin{aligned}
+\mathrm{policy}_{\mathrm{UCB}}(f \mid \mathcal D_i) &amp;= \arg\max_{\boldsymbol x \in \mathcal X} \; \alpha_{\mathrm{UCB}}(\boldsymbol x; \mathcal D_i), \\
+\alpha_{\mathrm{UCB}}(\boldsymbol x; \mathcal D_i) &amp;= \mu_{\mathcal D_i}(\boldsymbol x) + \beta \, \sigma_{\mathcal D_i}(\boldsymbol x).
+\end{aligned}
+\]</span></li>
+<li>UCB is a <strong>heuristic</strong>: a sensible-looking rule, not derived from what we actually care about (launching a good recipe).</li>
+<li>It requires choosing a hyperparameter <span class="math inline">\(\beta\)</span> to <strong>manually</strong> balance exploration and exploitation.</li>
+<li>Can we <strong>derive</strong> a data-selection policy from first principles, one that balances exploration and exploitation automatically?</li>
+<li>Our tool is <strong>Bayesian decision theory</strong>. We start with a single decision (which recipe to launch), and then move to sequential decisions (which recipes to test).</li>
+</ul>
+</section>
+</section>
+<section id="bayesian-decision-theory-bdt" class="level2">
+<h2 class="anchored" data-anchor-id="bayesian-decision-theory-bdt">Bayesian Decision Theory (BDT)</h2>
+<p>BDT is a general recipe for any decision under uncertainty. It combines:</p>
+<ul>
+<li>our surrogate model <span class="math inline">\(f \mid \mathcal D\)</span>, and</li>
+<li>a notion of utility <span class="math inline">\(u(\cdot)\)</span></li>
+</ul>
+<p>to produce an <strong>optimal policy</strong> (in expectation).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/lecture02_bdt_diagram.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Diagram: a notion of utility and the posterior p(f | D) feed into Bayesian decision theory, which outputs an optimal policy (in expectation)." width="575"></p>
+</figure>
+</div>
+<p>We will first present it in its abstract glory, and then map it into optimization land to derive policies.</p>
+<p><strong>Ingredients:</strong></p>
+<ul>
+<li><span class="math inline">\(\mathcal D\)</span> ← the (known) state of the world</li>
+<li><span class="math inline">\(\mathcal A\)</span> ← the “action space”</li>
+<li><span class="math inline">\(\psi\)</span> ← the (unknown) state of the world</li>
+<li><span class="math inline">\(u(\mathcal D, a, \psi)\)</span> ← the <strong>utility</strong> of action <span class="math inline">\(a\)</span>, given the state of the world <span class="math inline">\(\mathcal D \cup \psi\)</span></li>
+</ul>
+<p><strong>Goal:</strong> <span class="math display">\[
+\arg\max_{a} \; u(\mathcal D, a, \underbrace{\psi}_{\text{unknown}})
+\]</span></p>
+<p><strong>BDT approach:</strong> maximize the <strong>posterior expected utility</strong> <span class="math display">\[
+\arg\max_a \; \mathbb E_{\psi \mid \mathcal D} \bigl[ u(\mathcal D, a, \psi) \bigr]
+\]</span></p>
+<div class="callout callout-style-default callout-note callout-titled" title="Key Idea">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key Idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Any rational/admissible decision rule takes this form.</p>
+<ul>
+<li><strong>Rational:</strong> decision is optimal for the average-case <span class="math inline">\(\psi\)</span> (<em>under our beliefs, i.e.&nbsp;the posterior</em>)</li>
+<li><strong>Admissible:</strong> there is no universally better decision rule without knowing the true <span class="math inline">\(\psi\)</span></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="bdt-for-single-decisions" class="level2">
+<h2 class="anchored" data-anchor-id="bdt-for-single-decisions">BDT for Single Decisions</h2>
+<p>Going back to our running example from last lecture, we want to choose a recipe based on our taste tests. How do we make this decision in a principled way?</p>
+<ul>
+<li><span class="math inline">\(\mathcal D = \mathcal D_0\)</span> ← existing taste tests and results (known)</li>
+<li><span class="math inline">\(\mathcal A = \mathcal X\)</span> ← which recipe to launch (action)</li>
+<li><span class="math inline">\(\psi = f\)</span> ← the unknown function (the thumbs-up rates of all recipes)</li>
+<li><span class="math inline">\(u(\mathcal D_0, \boldsymbol x, f) = f(\boldsymbol x)\)</span> ← the true thumbs-up rate of the launched recipe (unknown)</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Choosing a Utility Function">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Choosing a Utility Function
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><p><strong>Interpretation of this utility</strong>: a recipe is more useful when it has a higher thumbs-up rate. (Seems reasonable!)</p></li>
+<li><p>This utility does not make use of our known state (the data), which is fine! (When we move on to sequential decisions, all sensible utilities will need to incorporate <span class="math inline">\(\mathcal D_0\)</span>.)</p></li>
+<li><p>The utility function is a subjective choice.</p>
+<ul>
+<li>E.g. a risk-averse baker might instead maximize a lower quantile of <span class="math inline">\(f(\boldsymbol x) \mid \mathcal D_0\)</span>, favouring well-tested recipes:</li>
+</ul>
+<p><span class="math display">\[
+\begin{gathered}
+u(\mathcal D_0, \boldsymbol x, f) = q_{0.1}(\boldsymbol x; \mathcal D_0)
+\\
+\text{where } \Pr\bigl(f(\boldsymbol x) \le q_{0.1}(\boldsymbol x; \mathcal D_0) \mid \mathcal D_0\bigr) = 0.1
+\end{gathered}
+\]</span></p>
+<ul>
+<li>Unlike <span class="math inline">\(u = f(\boldsymbol x)\)</span>, this utility depends only on the known data, not on the unknown <span class="math inline">\(f\)</span>, so the expectation over <span class="math inline">\(f \mid \mathcal D_0\)</span> is trivial.</li>
+<li>Compare with UCB (last lecture): <strong>optimistic</strong> (upper end of the credible interval) when choosing what to <em>test</em>, <strong>pessimistic</strong> (lower end) when choosing what to <em>launch</em>.</li>
+</ul></li>
+</ul>
+</div>
+</div>
+<p><strong>BDT approach:</strong> <span class="math display">\[
+\arg\max_{\boldsymbol x \in \mathcal X} \; \mathbb E_{f \mid \mathcal D_0} \bigl[ f(\boldsymbol x) \bigr]
+=
+\arg\max_{\boldsymbol x \in \mathcal X} \; \mathbb E \bigl[ f(\boldsymbol x) \mid \mathcal D_0 \bigr]
+\]</span></p>
+<p>Thus, under our posterior and notion of utility, the recipe with the highest thumbs-up posterior mean is the rational decision!</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Where Does Uncertainty Come Into Play?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Where Does Uncertainty Come Into Play?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>For this single decision, only the posterior <em>mean</em> matters: the uncertainty plays no role.</li>
+<li>Uncertainty matters for nonlinear utilities (like the risk-averse baker’s).</li>
+<li>Crucially, uncertainty will play a role for <strong>sequential</strong> decisions for any sensible utility function.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="bdt-for-sequential-decisions" class="level2">
+<h2 class="anchored" data-anchor-id="bdt-for-sequential-decisions">BDT for Sequential Decisions</h2>
+<p>Now suppose we get <span class="math inline">\(T\)</span> more taste tests before we have to launch.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Exercise: Why Not Repeat the Single Decision $T$ Times?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise: Why Not Repeat the Single Decision <span class="math inline">\(T\)</span> Times?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Should we taste-test the recipe that BDT would launch (the largest posterior mean) for each of the <span class="math inline">\(T\)</span> taste tests?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>No: this is the greedy policy from last lecture, which only <strong>exploits</strong>.</p>
+<ul>
+<li>We can’t judge a taste test in isolation. The tests are sequential, and the results of past tests inform which recipes we test next.</li>
+<li>We need a notion of utility that considers <strong>all</strong> of the taste tests together.</li>
+<li>We will see that BDT with a utility over the <strong>whole dataset</strong> balances exploration and exploitation automatically.</li>
+</ul>
+</details>
+</div>
+</div>
+<section id="the-utility-of-a-dataset" class="level3">
+<h3 class="anchored" data-anchor-id="the-utility-of-a-dataset">The Utility of a Dataset</h3>
+<p><strong>Budget:</strong> <span class="math inline">\(T\)</span> observations. <span class="math display">\[
+\underbrace{\mathcal D_0}_{\text{initial data}} \subseteq \mathcal D_1 \subseteq \ldots \subseteq \underbrace{\mathcal D_T}_{\text{final set of data}} = \mathcal D_0 \cup \{(\boldsymbol x_j, y_j)\}_{j=1}^T
+\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/lecture02_nested_data.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Nested boxes: D_0 (the initial data) sits inside D_1, which adds (x_1, y_1); D_1 sits inside D_2, which adds (x_2, y_2); and so on up to D_T, which adds (x_T, y_T)." width="474"></p>
+</figure>
+</div>
+<p><strong>At time <span class="math inline">\(i\)</span>:</strong></p>
+<ul>
+<li>Known: <span class="math inline">\(\mathcal D_{i-1} = \mathcal D_0 \cup \{ (\boldsymbol x_1, y_1), \ldots, (\boldsymbol x_{i-1}, y_{i-1}) \}\)</span></li>
+<li>Action space: <span class="math inline">\(\mathcal A = \mathcal X \:\: \gets\)</span> choice of <span class="math inline">\(\boldsymbol x_i\)</span></li>
+<li>Unknown: <span class="math inline">\(\psi = \bigl(y_i, \; \mathcal D_T \setminus \mathcal D_i\bigr) = \{ y_i, (\boldsymbol x_{i+1}, y_{i+1}), \ldots, (\boldsymbol x_T, y_T) \}\)</span>.</li>
+</ul>
+<p><strong>Utility:</strong> <span class="math display">\[
+u\bigl(\overbrace{\underbrace{\mathcal D_{i-1}}_{\text{known}}, \underbrace{\boldsymbol x_i}_{\text{action}}, \underbrace{y_i, \mathcal D_T \setminus \mathcal D_i}_{\text{unknown}}}^{\mathcal D_T} \bigr) \triangleq u(\mathcal D_T)
+\]</span></p>
+<ul>
+<li>The utility function itself doesn’t have to distinguish knowns, unknowns and actions; it is simply a function of a dataset.</li>
+<li><strong>E.g. Simple reward:</strong> the value of the best recipe we have tested, judged by its posterior mean (the single decision above, made with <span class="math inline">\(\mathcal D_T\)</span> and restricted to tested recipes): <span class="math display">\[
+u(\mathcal D_T) = \max_{\boldsymbol x \in \{\boldsymbol x_{-N+1}, \ldots, \boldsymbol x_T\}} \mathbb E\bigl[ f(\boldsymbol x) \mid \mathcal D_T \bigr]
+\]</span>
+<ul>
+<li>The max is over all <strong>observed</strong> inputs, including the pilot data.</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Intuition: Utility of an Action vs. Utility of a Dataset">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Intuition: Utility of an Action vs.&nbsp;Utility of a Dataset
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Single decision:</strong> an action has value only if it is a good cookie.<br> <strong>Sequential decisions:</strong> a dataset has value if it contains at least one good cookie.</p>
+<ul>
+<li>This gives a dataset much more flexibility to be useful.</li>
+<li>Not every taste test has to be of a good cookie, as long as the tests together help us find a good cookie.</li>
+<li>A thumbs-down on an uncertain recipe can be just as valuable as a thumbs-up on the favourite!</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="t-0" class="level3">
+<h3 class="anchored" data-anchor-id="t-0"><span class="math inline">\(T = 0\)</span></h3>
+<ul>
+<li><span class="math inline">\(u(\mathcal D_0)\)</span> is a fixed and known quantity, since <span class="math inline">\(\mathcal D_0\)</span> is given.</li>
+<li>There is no action to take nor unknown variables to marginalize over. (This is the single decision above.)</li>
+</ul>
+</section>
+<section id="t-1" class="level3">
+<h3 class="anchored" data-anchor-id="t-1"><span class="math inline">\(T = 1\)</span></h3>
+<ul>
+<li><p>When <span class="math inline">\(T=1\)</span>, we now have to take a single action (choosing <span class="math inline">\(\boldsymbol x_1\)</span>) by optimizing expected utility. <span class="math display">\[
+\begin{aligned}
+\boldsymbol x_1 &amp;=
+\arg\max_{\boldsymbol x_1} \; \mathbb E_{y_1 \mid \boldsymbol x_1, \mathcal D_0} \bigl[ u(\mathcal D_1) \bigr]
+\\
+&amp;= \arg\max_{\boldsymbol x_1} \; \mathbb E_{y_1 \mid \boldsymbol x_1, \mathcal D_0} \bigl[ u(\underbrace{\mathcal D_0}_{\text{known}}, \underbrace{\boldsymbol x_1}_{\text{action}}, \underbrace{y_1}_{\text{unknown}}) \bigr]
+\end{aligned}
+\]</span> where <span class="math display">\[
+p(y_1 \mid \boldsymbol x_1, \mathcal D_0) = \int p\bigl(y_1 \mid f(\boldsymbol x_1)\bigr) \, p\bigl(f(\boldsymbol x_1) \mid \mathcal D_0\bigr) \, \mathrm{d}f(\boldsymbol x_1)
+\]</span></p></li>
+<li><p>Rather than working with absolute utility, it is often simpler to consider the <strong>utility gain</strong>: how much more utility we have with <span class="math inline">\(\mathcal D_1\)</span> than with our starting dataset.</p></li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Definitions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definitions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Expected one-step utility gain:</strong> <span class="math display">\[
+\begin{aligned}
+\alpha_1(\boldsymbol x_1; \mathcal D_0) &amp;\triangleq \mathbb E_{y_1 \mid \boldsymbol x_1, \mathcal D_0} \bigl[ u(\mathcal D_1) \bigr] - u(\mathcal D_0)
+\\
+&amp;= \mathbb E_{y_1 \mid \boldsymbol x_1, \mathcal D_0} \bigl[ u(\mathcal D_0, \boldsymbol x_1, y_1) \bigr] - u(\mathcal D_0)
+\end{aligned}
+\]</span></p>
+<p><strong>Maximum one-step utility gain:</strong></p>
+<p><span class="math display">\[
+\alpha^*_1(\mathcal D_0) = \max_{\boldsymbol x_1 \in \mathcal X} \alpha_1(\boldsymbol x_1; \mathcal D_0)
+\]</span></p>
+</div>
+</div>
+<ul>
+<li>The expected utility under the optimal action is thus: <span class="math display">\[
+\max_{\boldsymbol x_1} \mathbb E_{y_1 \mid \boldsymbol x_1, \mathcal D_0} \bigl[ u(\mathcal D_1) \bigr] = u(\mathcal D_0) + \alpha^*_1(\mathcal D_0)
+\]</span></li>
+</ul>
+</section>
+<section id="t-2" class="level3">
+<h3 class="anchored" data-anchor-id="t-2"><span class="math inline">\(T = 2\)</span></h3>
+<ul>
+<li><p>When <span class="math inline">\(T = 2\)</span>, we take two actions: we choose <span class="math inline">\(\boldsymbol x_1\)</span> now, and <span class="math inline">\(\boldsymbol x_2\)</span> later, after observing <span class="math inline">\(y_1\)</span>.</p></li>
+<li><p>When choosing <span class="math inline">\(\boldsymbol x_1\)</span>, the second action is <strong>also unknown</strong>: <span class="math inline">\(\boldsymbol x_2\)</span> depends on <span class="math inline">\(y_1\)</span>, which we haven’t observed yet. So we marginalize over <span class="math inline">\(y_1\)</span>, <span class="math inline">\(\boldsymbol x_2\)</span> and <span class="math inline">\(y_2\)</span>: <span class="math display">\[
+\begin{aligned}
+\boldsymbol x_1 &amp;= \arg\max_{\boldsymbol x_1} \; \mathbb E_{y_1, \boldsymbol x_2, y_2 \mid \boldsymbol x_1, \mathcal D_0} \bigl[ u(\mathcal D_2) \bigr]
+\\
+&amp;= \arg\max_{\boldsymbol x_1} \; \mathbb E_{y_1, \boldsymbol x_2, y_2 \mid \boldsymbol x_1, \mathcal D_0} \bigl[ u(\underbrace{\mathcal D_0}_{\text{known}}, \underbrace{\boldsymbol x_1}_{\text{action}}, \underbrace{y_1, \boldsymbol x_2, y_2}_{\text{unknown}}) \bigr]
+\end{aligned}
+\]</span></p></li>
+<li><p>As before, we work with the utility <strong>gain</strong>: how much more utility we expect to have with <span class="math inline">\(\mathcal D_2\)</span> than with <span class="math inline">\(\mathcal D_0\)</span>, if we take action <span class="math inline">\(\boldsymbol x_1\)</span> now.</p></li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Definitions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definitions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Expected two-step utility gain:</strong> <span class="math display">\[
+\alpha_2(\boldsymbol x_1; \mathcal D_0) \triangleq \mathbb E_{y_1, \boldsymbol x_2, y_2 \mid \boldsymbol x_1, \mathcal D_0} \bigl[ u(\mathcal D_2) \bigr] - u(\mathcal D_0)
+\]</span></p>
+<p><strong>Maximum two-step utility gain:</strong> <span class="math display">\[
+\alpha^*_2(\mathcal D_0) = \max_{\boldsymbol x_1 \in \mathcal X} \alpha_2(\boldsymbol x_1; \mathcal D_0)
+\]</span></p>
+</div>
+</div>
+<ul>
+<li>To relate <span class="math inline">\(\alpha_2\)</span> to <span class="math inline">\(\alpha_1\)</span>, add and subtract <span class="math inline">\(u(\mathcal D_1)\)</span>: <span class="math display">\[
+\alpha_2(\boldsymbol x_1; \mathcal D_0) = \underbrace{\mathbb E_{y_1, \boldsymbol x_2, y_2 \mid \boldsymbol x_1, \mathcal D_0} \bigl[ u(\mathcal D_2) - u(\mathcal D_1) \bigr]}_{(\star)} + \underbrace{\mathbb E_{y_1 \mid \boldsymbol x_1, \mathcal D_0} \bigl[ u(\mathcal D_1) - u(\mathcal D_0) \bigr]}_{\alpha_1(\boldsymbol x_1; \mathcal D_0)}
+\]</span></li>
+<li>Here <span class="math inline">\(\mathcal D_2 \mid \boldsymbol x_1, \mathcal D_0\)</span> is unknown, while the action <span class="math inline">\(\boldsymbol x_1\)</span> and data <span class="math inline">\(\mathcal D_0\)</span> are known.</li>
+<li>Expand <span class="math inline">\((\star)\)</span> with nested expectations: <span class="math display">\[
+\begin{aligned}
+(\star) &amp;=
+\mathbb E_{y_1 \mid \boldsymbol x_1, \mathcal D_0} \Bigl[ \mathbb E_{\boldsymbol x_2 \mid \overbrace{y_1, \boldsymbol x_1, \mathcal D_0}^{\mathcal D_1}} \Bigl[ \mathbb E_{y_2 \mid \boldsymbol x_2, \mathcal D_1} \bigl[ u(\mathcal D_2) - u(\mathcal D_1) \bigr] \Bigr] \Bigr]
+\\
+&amp;= \mathbb E_{y_1 \mid \boldsymbol x_1, \mathcal D_0} \Bigl[ \mathbb E_{\boldsymbol x_2 \mid \mathcal D_1} \bigl[ \alpha_1(\boldsymbol x_2; \mathcal D_1) \bigr] \Bigr]
+\end{aligned}
+\]</span></li>
+<li>If we <strong>assume we act optimally</strong> at the second step, the inner expectation becomes <span class="math inline">\(\alpha^*_1(\mathcal D_1)\)</span>.</li>
+</ul>
+<p><span class="math display">\[
+\therefore \quad \alpha_2(\boldsymbol x_1; \mathcal D_0) = \alpha_1(\boldsymbol x_1; \mathcal D_0) + \mathbb E_{y_1 \mid \boldsymbol x_1, \mathcal D_0} \bigl[ \alpha^*_1(\mathcal D_1) \bigr]
+\]</span></p>
+</section>
+<section id="general-case" class="level3">
+<h3 class="anchored" data-anchor-id="general-case">General Case</h3>
+<ul>
+<li>Generalizing, define the <strong>expected <span class="math inline">\(T\)</span>-step utility gain</strong> <span class="math inline">\(\alpha_T(\boldsymbol x_1; \mathcal D_0) \triangleq \mathbb E_{y_1, \boldsymbol x_2, y_2, \ldots, \boldsymbol x_T, y_T \mid \boldsymbol x_1, \mathcal D_0} \bigl[ u(\mathcal D_T) \bigr] - u(\mathcal D_0)\)</span>, and its maximum <span class="math inline">\(\alpha^*_T(\mathcal D_0) = \max_{\boldsymbol x_1 \in \mathcal X} \alpha_T(\boldsymbol x_1; \mathcal D_0)\)</span>.</li>
+<li>The same add-and-subtract argument as for <span class="math inline">\(T = 2\)</span> gives a recursion.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Bellman Optimality">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Bellman Optimality
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The maximum <span class="math inline">\(T\)</span>-step utility gain is given by the <strong>Bellman equation:</strong></p>
+<p><span class="math display">\[
+\alpha^*_T(\mathcal D_0) = \max_{\boldsymbol x_1} \Bigl\{ \alpha_1(\boldsymbol x_1; \mathcal D_0) + \underbrace{\mathbb E_{y_1 \mid \boldsymbol x_1, \mathcal D_0} \bigl[ \alpha^*_{T-1}(\mathcal D_1) \bigr]}_{\text{recursively compute; assumes future optimal actions}} \Bigr\}
+\]</span></p>
+<p>This assumes that all future actions are also taken optimally. Under that assumption, the <span class="math inline">\(\boldsymbol x_1\)</span> that attains the maximum is the optimal first action.</p>
+</div>
+</div>
+</section>
+<section id="cost-of-alpha_tmathcal-d_0" class="level3">
+<h3 class="anchored" data-anchor-id="cost-of-alpha_tmathcal-d_0">Cost of <span class="math inline">\(\alpha^*_T(\mathcal D_0)\)</span></h3>
+<p>Unrolling the recursion gives nested maximizations and expectations: <span class="math display">\[
+\alpha^*_T = \max \Bigl\{ \alpha_1 + \mathbb E\bigl[ \alpha^*_{T-1} \bigr] \Bigr\} = \max \Bigl\{ \alpha_1 + \mathbb E\bigl[ \max \bigl\{ \alpha_1 + \mathbb E[ \alpha^*_{T-2} ] \bigr\} \bigr] \Bigr\} = \ldots
+\]</span></p>
+<ul>
+<li>We must solve <span class="math inline">\(T\)</span> <strong>nested</strong> global optimization problems.</li>
+<li>The cost is exponential in <span class="math inline">\(T\)</span>: the tree branches over every action <strong>and</strong> every outcome, giving <span class="math inline">\(\mathcal O\bigl((|\mathcal X| \cdot |\mathcal Y|)^T\bigr)\)</span> leaves (for cookies, <span class="math inline">\((2K)^T\)</span>).</li>
+</ul>
+</section>
+<section id="practical-solution-one-step-lookahead" class="level3">
+<h3 class="anchored" data-anchor-id="practical-solution-one-step-lookahead">Practical Solution: One-Step Lookahead</h3>
+<p>One-step lookahead is a common approximation to the Bellman equation, and it’s the most common choice in BO.</p>
+<p><span class="math display">\[
+\alpha_T(\boldsymbol x_1; \mathcal D_0) \approx \alpha_1(\boldsymbol x_1; \mathcal D_0)
+\]</span></p>
+<ul>
+<li>At every step, act as if this were the last test: reuse the <span class="math inline">\(T = 1\)</span> computation with the current data.</li>
+<li><span class="math inline">\(\alpha_1(\boldsymbol x; \mathcal D)\)</span> is an <strong>acquisition function</strong>: like UCB, the policy maximizes it to choose the next recipe, but it is derived from a utility rather than designed by hand.
+<ul>
+<li>With the simple reward: <span class="math display">\[
+\begin{aligned}
+\alpha_1(\boldsymbol x; \mathcal D_i) = &amp;\mathbb E_{y_{i+1} \mid \boldsymbol x, \mathcal D_i} \Bigl[ \max_{\boldsymbol x' \in \{\boldsymbol x_{-N+1}, \ldots, \boldsymbol x_i, \boldsymbol x\}} \mathbb E\bigl[ f(\boldsymbol x') \mid \mathcal D_i \cup \{(\boldsymbol x, y_{i+1})\} \bigr] \Bigr]
+\\ &amp;- \max_{\boldsymbol x' \in \{\boldsymbol x_{-N+1}, \ldots, \boldsymbol x_i\}} \mathbb E\bigl[ f(\boldsymbol x') \mid \mathcal D_i \bigr]
+\end{aligned}
+\]</span></li>
+<li>(Lecture 3 shows how to simplify this acquisition function, for this and other utilities.)</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Key Idea: One-Step Lookahead Explores Automatically">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Key Idea: One-Step Lookahead Explores Automatically
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>With the simple reward, a test is valuable <strong>only if some outcome could change which recipe we launch.</strong></p>
+<ul>
+<li>If every outcome of testing <span class="math inline">\(\boldsymbol x\)</span> leaves the launch decision unchanged, then <span class="math inline">\(\alpha_1(\boldsymbol x; \mathcal D_i) = 0\)</span>.</li>
+<li><strong>Well-tested recipe:</strong> one more test barely moves its posterior mean, so it rarely changes the decision: <span class="math inline">\(\alpha_1 \approx 0\)</span>.</li>
+<li><strong>Uncertain recipe:</strong> a thumbs-up could move its posterior mean above the current favourite’s: <span class="math inline">\(\alpha_1 &gt; 0\)</span>.</li>
+<li>So uncertainty drives exploration, as in UCB, but with no hand-tuned <span class="math inline">\(\beta\)</span>.</li>
+</ul>
+</div>
+</div>
+<p><strong>Advantages:</strong></p>
+<ul>
+<li><span class="math inline">\(\mathcal O(|\mathcal X| \cdot |\mathcal Y|)\)</span></li>
+<li>Analytic (or simple Monte Carlo) solutions for <span class="math inline">\(\alpha_1(\boldsymbol x_1; \mathcal D_0)\)</span></li>
+</ul>
+<p><strong>Other options:</strong></p>
+<ul>
+<li><span class="math inline">\(\ell\)</span>-step lookahead: <span class="math inline">\(\mathcal O\bigl((|\mathcal X| \cdot |\mathcal Y|)^\ell\bigr)\)</span>, and non-analytic.</li>
+<li>“Rollout”: replace the inner maximizations with a heuristic.</li>
+</ul>
+<p>In the next lecture, we’ll derive the one-step lookahead policies corresponding to various common notions of utility used for sequential optimization.</p>
+</section>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<ol type="1">
+<li><strong>Bayesian decision theory:</strong> given a utility and a posterior over the unknowns, choose the action that maximizes posterior expected utility. Any rational/admissible decision rule takes this form.</li>
+<li><strong>Single decision:</strong> to launch one recipe with <span class="math inline">\(u = f(\boldsymbol x)\)</span>, pick the highest posterior mean. Uncertainty matters only through nonlinear utilities (e.g.&nbsp;a risk-averse baker).</li>
+<li><strong>Sequential decisions:</strong> the utility is a function of the final dataset <span class="math inline">\(\mathcal D_T\)</span> (e.g.&nbsp;simple reward). A test can be valuable because it helps us <strong>explore</strong>, not only <strong>exploit</strong>.</li>
+<li>The optimal policy satisfies the <strong>Bellman equation</strong>, but computing it requires <span class="math inline">\(T\)</span> nested optimizations: <span class="math inline">\(\mathcal O\bigl((|\mathcal X| \cdot |\mathcal Y|)^T\bigr)\)</span>.</li>
+<li><strong>One-step lookahead</strong> maximizes the expected one-step utility gain <span class="math inline">\(\alpha_1(\boldsymbol x; \mathcal D)\)</span>: an acquisition function derived from a utility, which explores automatically (no hand-tuned <span class="math inline">\(\beta\)</span>). Lecture 3 derives the common ones.</li>
+</ol>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

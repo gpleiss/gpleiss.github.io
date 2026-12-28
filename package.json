@@ -40,6 +40,7 @@
     "eject": "react-scripts eject"
   },
   "reactSnapshot": {
+    "exclude": ["/teaching/stat520p/notes/**"],
     "snapshotDelay": 300,
     "minifyHtml": {
       "collapseWhitespace": false,

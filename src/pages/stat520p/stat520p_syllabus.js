@@ -28,7 +28,7 @@ class Citation extends React.Component {
 class Stat520PSyllabus extends React.Component {
   render() {
     const textbook = <Link inside href="#textbook">textbook</Link>;
-    const canvas = <Link href="https://canvas.ubc.ca/courses/135093">Canvas</Link>;
+    const canvas = <Link href="https://canvas.ubc.ca/courses/198960">Canvas</Link>;
     const contactMe = <Link inside href="#contact">contact me</Link>;
 
     return (
@@ -50,14 +50,14 @@ class Stat520PSyllabus extends React.Component {
             Bayesian optimization (BO) is a well-established probabilistic approach to <em>blackbox optimization</em>:
             the process of optimizing functions that (1) lack an explicit mathematical form and (2) are often expensive to evaluate.
             While its origins trace back to <Link href="https://www.semanticscholar.org/paper/A-versatile-stochastic-model-of-a-function-of-and-Kushner/c8b0970010ee5752d6307f2b008280e2bcac5e63">1962</Link>,
-            BO gained popularity in 2012 when a <Link href="Practical Bayesian optimization of machine learning algorithms">seminal paper</Link> noted its efficacy at hyperparameter tuning for machine learning models.
+            BO gained popularity in 2012 when a <Link href="https://arxiv.org/abs/1206.2944">seminal paper</Link> noted its efficacy at hyperparameter tuning for machine learning models.
             Recently, an explosion of developments have made BO a promising approach for challenging design problems,
             ranging from <Link href="https://arxiv.org/abs/2001.01793">nuclear fusion control</Link> to <Link href="https://arxiv.org/abs/2201.11872">drug discovery</Link>.
           </p>
 
           <p>
             This graduate-level topics course aims to provide
-            (1) a rigorous technical introduction of BO,
+            (1) a rigorous technical introduction to BO,
             (2) a survey of recent research developments in the field,
             and
             (3) the skills needed to utilize BO methods in practice.
@@ -65,8 +65,18 @@ class Stat520PSyllabus extends React.Component {
             technical foundations, basic algorithms, implementation, and theory
             (see <Link inside href="#part1-topics">below</Link> for topics).
             The second half of the course will explore special topics from recent literature,
-            such as high-dimensional optimization, latent-space optimization, grey-box optimization, and/or mixed-feature spaces 
+            such as high-dimensional optimization, preference learning, latent-space optimization, and cost-aware optimization
             (see <Link inside href="#part2-topics">below</Link> for potential topics).
+          </p>
+
+          <p>
+            <strong>Format</strong>.
+            Two 80-minute classes per week (Tuesdays and Thursdays, about 2.7 contact hours per week),
+            from Tues, Jan 5 to Thurs, Feb 11, 2027.
+            The first half of the course consists of lectures;
+            the second half is a flipped classroom with student-led paper presentations
+            (see the <Link inside href="#course-outline">course outline</Link>).
+            The class time and room are listed on <Link href="https://myworkday.ubc.ca/">Workday</Link>.
           </p>
 
           <p>
@@ -76,7 +86,7 @@ class Stat520PSyllabus extends React.Component {
           <ul>
             <li>understand the technical foundations underpinning BO,</li>
             <li>know the current limitations and challenges of using BO,</li>
-            <li>feel confident using BO software, and</li>
+            <li>feel confident using BO software,</li>
             <li>be able to apply BO to real-world problems, and</li>
             <li>(optional) be prepared to perform research in BO methodology.</li>
           </ul>
@@ -87,19 +97,18 @@ class Stat520PSyllabus extends React.Component {
           </p>
           <ul>
             <li>one upper-division course in statistics or machine learning (e.g. STAT 460 or CS 540),</li>
-            <li>fluency with Bayes theorem and Gaussian distributions, and</li>
+            <li>fluency with Bayes' theorem and Gaussian distributions, and</li>
             <li>experience with Python.</li>
           </ul>
 
           <p>
             <strong>Values</strong>.
-            This course will be safe and inclusive learning environment for all.
-            I expect everyone to abide by the <Link href="../../code_of_conduct.html">code of conduct</Link>.
+            This course will be a safe and inclusive learning environment for all.
             If you are treated unfairly or disrespectfully&mdash;whether by another student or myself&mdash;please
             (1) { contactMe } directly (if you feel comfortable), (2) submit an <AnonFeedback />, or (3)
             work with the <Link href="https://ombudsoffice.ubc.ca/how-we-can-help/">UBC ombudsperson office</Link>.
             I also aim to accommodate neurodiversity, mental health, and access needs within the course.
-            Please { contactMe } for requests with special accommodation requests,
+            Please { contactMe } with special accommodation requests,
             or take advantage of <Link href="https://senate.ubc.ca/policies-resources-support-student-success/">UBC's student resources</Link>.
           </p>
         </Section>
@@ -107,21 +116,13 @@ class Stat520PSyllabus extends React.Component {
         <Section>
           <SmallH2>Instructor: Geoff Pleiss</SmallH2>
           <p>
-            <strong>About me</strong>.
-            I am a new assistant professor in the stats department.
-            My research generally encompasses Gaussian processes/spatiotemporal modeling,
-            Bayesian optimization, and "reliable" deep learning.
-            <br />
-            <small>(This is my first course, so please be nice!)</small>
-          </p>
-          <p>
-            <strong>Office hours:</strong> see { canvas } for details.
+            <strong>Office hours</strong>. See { canvas } for details.
             I will also stick around after class for ~10 minutes.
           </p>
           <p>
             <strong id="contact">How to contact me</strong>.
-            Send me a message through { canvas }, the UBC Stats Slack (preferred, if you have access), or email (only if you absolutely need to).
-            Please note that I will not respond on weekends or after 6PM on weekdays. 
+            Send me a message through { canvas } or email.
+            Please note that I will not respond on weekends or after 6PM on weekdays.
           </p>
         </Section>
 
@@ -151,27 +152,29 @@ class Stat520PSyllabus extends React.Component {
             <li id="diagnostic-pset">
               <strong>Completing a diagnostic problem set.</strong>
               <p>
-                There will be a single problem set on Gaussian distributions that will be due <em>at the end of the first week of class</em>.
+                There will be a single problem set on Gaussian distributions that will be due <em>Tues, Jan 12</em> (Class 3).
                 It will ensure that you are comfortable with the properties of Gaussian distributions,
                 which will be at the center of all the technical content we will discuss throughout this course.
                 If you have experience with Bayesian statistics, this problem set will (hopefully) be a nice review.
                 If you struggle with this problem set, you may have difficulty with the rest of the material in this course.
               </p>
-              <p>
-                <small>
-                  (I realize that it's tough having an assignment due within the first week.
-                  I will release the problem set before the first of class to give you a head start.
-                  I will also provide extensions with no late penalty, provided that you { contactMe } first.)
-                </small>
-              </p>
             </li>
             <li id="short-coding-exercise">
               <strong>Completing a short coding exercise.</strong>
               <p>
-                You will have a short coding exercise to help get you familiar 
-                with <Link href="https://ax.dev">AX</Link> and/or <Link href="https://botorch.org">BoTorch</Link>,
-                the predominant software libraries for Bayesian optimization application and research.
+                You will have a short coding exercise to help get you familiar
+                with <Link href="https://botorch.org">BoTorch</Link>,
+                the predominant software library for Bayesian optimization research.
                 The exercise will ensure that you can apply what you learn in class to real-world problems.
+                It will be released on Thurs, Jan 7, and due at the start of class on Tues, Jan 19.
+              </p>
+            </li>
+            <li id="theory-homework">
+              <strong>Completing a light theory homework.</strong>
+              <p>
+                A short problem set
+                to give you some hands-on experience with the analysis techniques used in Bayesian optimization theory.
+                It will be due at the start of class on Tues, Jan 26.
               </p>
             </li>
             <li>
@@ -184,7 +187,7 @@ class Stat520PSyllabus extends React.Component {
             <p>
               This option is best for students who (1) want to apply Bayesian optimization to a research project/application area,
               or (2) are interested in Bayesian optimization methodology/theory research.
-              Expect about 4 weeks to start and complete a project.
+              Expect about 3-4 weeks to start and complete a project.
               You may work alone or in pairs, and you should contact me before selecting a topic.
             </p>
             <p>
@@ -203,17 +206,15 @@ class Stat520PSyllabus extends React.Component {
               <tbody>
                 <tr>
                   <td>Project proposal.</td>
-                  <td>9 Nov 2023.</td>
+                  <td>Thurs, Jan 21 2027.</td>
                 </tr>
                 <tr>
                   <td>15-minute final presentation.</td>
-                  <td>During exams period (after 7 Dec 2023). Exact date TBD.</td>
-                  {/* FILLIN */}
+                  <td>After the last class (Thurs, Feb 11 2027). Exact date TBD.</td>
                 </tr>
                 <tr>
                   <td>Code repository and/or written proofs.</td>
-                  <td>During exams period (after 7 Dec 2023). Exact date TBD.</td>
-                  {/* FILLIN */}
+                  <td>After the last class (Thurs, Feb 11 2027). Exact date TBD.</td>
                 </tr>
               </tbody>
             </Table>
@@ -221,7 +222,6 @@ class Stat520PSyllabus extends React.Component {
               Note that there is no final report due.
               However, if your project is theoretical in nature, you should expect to turn in a document with your primary theorems/proofs.
               More information to follow!
-              {/* FILLIN */}
             </p>
 
             <SmallH3 id="topics-presentation">Final Assessment Option 2: Topics Paper Presentation and Reviews</SmallH3>
@@ -245,34 +245,24 @@ class Stat520PSyllabus extends React.Component {
               <tbody>
                 <tr>
                   <td>One 30-60 minute presentation on 1-2 current BO papers.</td>
-                  <td>Between Nov 14 to Dec 7.</td>
-                  {/* FILLIN */}
+                  <td>One class between Thurs, Jan 28 and Thurs, Feb 11.</td>
                 </tr>
                 <tr>
-                  <td>6-7 reflections/reviews on current BO papers.</td>
-                  <td>Every class from Nov 14 to Dec 7.</td>
-                </tr>
-                <tr>
-                  <td>An additional coding exercise.</td>
-                  <td>TBD.</td>
-                  {/* FILLIN */}
+                  <td>4 reflections/reviews on current BO papers.</td>
+                  <td>Before every special-topics class that you aren't presenting (Jan 28 to Feb 11).</td>
                 </tr>
               </tbody>
             </Table>
-            <p>
-              More information to follow!
-              {/* FILLIN */}
-            </p>
           </div>
         </Section>
 
 
-        <Section>
+        <Section id="course-outline">
           <SmallH2>Course Outline</SmallH2>
 
-          <SmallH3>Part 1: Introduction to Bayesian Optimization (7-8 courses)</SmallH3>
+          <SmallH3>Part 1: Introduction to Bayesian Optimization (7 classes)</SmallH3>
           <p>
-            <strong>Dates</strong>. 20 Oct 2023 &mdash; 12 or 14 Nov 2023.
+            <strong>Dates</strong>. 5 Jan 2027 &mdash; 26 Jan 2027.
           </p>
           <p>
             <strong>Class format</strong>.
@@ -285,8 +275,9 @@ class Stat520PSyllabus extends React.Component {
           </p>
           <p>
             <strong>Assignments</strong>.
-            Beyond readings, there will also be (1) the <Link inside href="#diagnostic-pset">diagnostic problem set</Link> and
-            (2) a <Link inside href="#short-coding-exercise">short coding exercise</Link>.
+            Beyond readings, there will also be (1) the <Link inside href="#diagnostic-pset">diagnostic problem set</Link>,
+            (2) a <Link inside href="#short-coding-exercise">short coding exercise</Link>, and
+            (3) a <Link inside href="#theory-homework">light theory homework</Link>.
             Additionally, those of you choosing the <Link inside href="#research-project">research project option</Link> for
             final assessment will submit your project proposal.
           </p>
@@ -295,17 +286,17 @@ class Stat520PSyllabus extends React.Component {
             <strong>Topics</strong> will include:
           </p>
           <ol>
-            <li>Introduction to blackbox/Bayesian optimization (1 class)</li>
-            <li>Gaussian processes as surrogate models (2 classes)</li>
-            <li>Bayesian decision and optimization theory (1 class)</li>
+            <li>Introduction to blackbox/Bayesian optimization, Bayesian surrogate models and the BO loop (1 class)</li>
+            <li>Bayesian decision theory (1 class)</li>
             <li>Acquisition functions (1 class)</li>
+            <li>Gaussian processes as surrogate models (2 classes)</li>
             <li>Computational considerations (1 class)</li>
-            <li>Introduction to bandits/Bayesian optimization theory (1 class)</li>
+            <li>Introduction to Bayesian optimization theory (1 class)</li>
           </ol>
 
-          <SmallH3>Part 2: Current Topics in Bayesian Optimization Research (6-7 courses)</SmallH3>
+          <SmallH3>Part 2: Current Topics in Bayesian Optimization Research (5 classes)</SmallH3>
           <p>
-            <strong>Dates</strong>. 14 or 19 Nov 2023 &mdash; 7 Dec 2023.
+            <strong>Dates</strong>. 28 Jan 2027 &mdash; 11 Feb 2027.
           </p>
 
           <p>
@@ -315,7 +306,7 @@ class Stat520PSyllabus extends React.Component {
             Each student (who isn't choosing the <Link inside href="#research-project">research project option</Link> for their final assessment)
             will be responsible for leading at least one of the topics classes.
             The class will consist of 30-minute presentations on one of the papers,
-            followed by 15 minute discussions.
+            followed by 15-minute discussions.
             (See <Link inside href="#topics-presentation">above</Link> for more details.)
           </p>
           <p>
@@ -335,20 +326,13 @@ class Stat520PSyllabus extends React.Component {
             <strong>Topics</strong> will include:
           </p>
           <ul>
-            <li>Local/high dimensional optimization</li>
-            <li>Latent space/generative model-based optimization</li>
-            <li>Mixed-space optimization</li>
-            <li>Multi-objective optimization</li>
-            <li>Constrained optimization</li>
-            <li>Preference learning</li>
-            <li>Non-myopic decision making</li>
-            <li>Cost aware Bayesian optimization</li>
-            <li>"Greybox" optimization</li>
-            <li>Generalizations of Bayesian optimization</li>
+            <li>High-dimensional optimization</li>
+            <li>Extensions of Bayesian optimization: preference learning, latent-space optimization, multi-objective optimization,
+              function networks, cost-aware optimization, constrained optimization, and generalizations of Bayesian optimization</li>
+            <li>Computational and theoretical aspects of Bayesian optimization</li>
           </ul>
           <p>
-            Specific paper recommendations for each topic will be posted soon!
-            {/* FILLIN */}
+            See the <Link inside href="papers.html">special topics papers</Link> for specific paper recommendations.
           </p>
 
         </Section>
@@ -366,7 +350,7 @@ class Stat520PSyllabus extends React.Component {
             <tbody>
               <tr>
                 <td>Class participation</td>
-                <td>5%</td>
+                <td>10%</td>
                 <td></td>
               </tr>
               <tr>
@@ -375,7 +359,7 @@ class Stat520PSyllabus extends React.Component {
                     Diagnostic problem set
                   </Link>
                 </td>
-                <td>15%</td>
+                <td>10%</td>
                 <td>See description above.</td>
               </tr>
               <tr>
@@ -384,7 +368,16 @@ class Stat520PSyllabus extends React.Component {
                     Short coding exercise
                   </Link>
                 </td>
-                <td>20%</td>
+                <td>10%</td>
+                <td>See description above.</td>
+              </tr>
+              <tr>
+                <td>
+                  <Link inside href="#theory-homework">
+                    Theory homework
+                  </Link>
+                </td>
+                <td>10%</td>
                 <td>See description above.</td>
               </tr>
               <tr>
@@ -395,36 +388,49 @@ class Stat520PSyllabus extends React.Component {
                 </td>
                 <td>60%</td>
                 <td>
-                  See description above. 
-                  Specific grading breakdown TBD.
-                  {/* FILLIN */} 
+                  See description above.
+                  Specific grading breakdown on Canvas.
                 </td>
               </tr>
             </tbody>
           </Table>
 
           <p>
-            {/* FILLIN */} 
-            Rubrics will be released before each assignment is due.
+            Rubrics will be released on Canvas before each assignment is due.
           </p>
 
-          <SmallH3>Concessions</SmallH3>
+          <SmallH3 id="concessions">Concessions</SmallH3>
           <p>
             Please { contactMe } as soon as possible if you will have trouble completing an assignment on time and/or participating in class.
             I understand the effects of life events, health circumstances (mental or physical), and scheduling,
-            and I will work with you to best structure your learning/assessment. 
+            and I will work with you to best structure your learning/assessment.
             Please also refer to <Link href="https://vancouver.calendar.ubc.ca/campus-wide-policies-and-regulations/academic-concession">
-              UBC's policies on academic concession.
+              UBC's policies on academic concession
             </Link>.
+          </p>
+
+          <SmallH3 id="late-policy">Late Submissions, Regrading, and Missed Presentations</SmallH3>
+          <p>
+            Except with a valid <Link inside href="#concessions">academic concession</Link>,
+            late submissions will not be accepted, assignments will not be regraded,
+            and missed presentations will not be rescheduled.
+            (This course operates on a tight timeline, and the assignments provide necessary prerequisite information for lectures that follow their due dates.)
+            Please submit whatever you have on time; grading will be generous!
           </p>
         </Section>
 
         <Section>
           <SmallH2>Resources</SmallH2>
 
+          <p>
+            <strong>Cost of required materials</strong>: none.
+            The textbook PDF is free, all of the software we use is free and open source,
+            and the coding exercise runs on your laptop or the free tier of <Link href="https://colab.research.google.com">Google Colab</Link>.
+          </p>
+
           <SmallH3 id="textbook">Primary Textbook</SmallH3>
           <p>
-            We will be following the brand-new textbook <Link href="https://bayesoptbook.com#download">Bayesian Optimization</Link> written 
+            We will be following the textbook <Link href="https://bayesoptbook.com#download">Bayesian Optimization</Link> written
             by <Link href="https://www.cse.wustl.edu/~garnett/">Roman Garnett</Link>. It
             is available as a free PDF online, or (for those of you who are old-school) available
             as a hardcover book from <Link href="https://www.amazon.ca/Bayesian-Optimization-Roman-Garnett/dp/110842578X">Amazon</Link>.
@@ -432,24 +438,23 @@ class Stat520PSyllabus extends React.Component {
 
           <SmallH3 id="canvas">Canvas</SmallH3>
           <p id="course-canvas">
-            We will use { canvas } for 
-            1) announcements,
-            2) discussions,
-            and 3) uploading assignments.
-            Please post all non-personal questions as a discussion&mdash;your fellow classmates might be able to answer them for you!
+            We will use { canvas } for
+            1) announcements
+            and 2) uploading assignments.
           </p>
 
-          <SmallH3>Demonstrations</SmallH3>
+          <SmallH3>Lecture Notes and Demonstrations</SmallH3>
           <p>
-            I will occasionally present small toy demonstrations during class.
-            They will be made available on <Link href="https://github.com/gpleiss/gp_bo_demos/">this Github repository</Link>.
+            Lecture notes for Part 1 of the course are linked from the <Link inside href="./">schedule</Link>.
+            I will also occasionally present small toy demonstrations during class,
+            which will be made available on <Link href="https://github.com/gpleiss/gp_bo_demos/">this GitHub repository</Link>.
           </p>
 
-          <SmallH3 id="textbook">Optional References</SmallH3>
+          <SmallH3 id="references">Optional References</SmallH3>
           <ul>
             <li>
               <Citation
-                authors="C. E. Rasmussen, C. Williams" 
+                authors="C. E. Rasmussen, C. Williams"
                 link="https://gaussianprocess.org/gpml/chapters/"
                 title="Gaussian processes for machine learning"
                 venue="MIT Press"
@@ -459,7 +464,7 @@ class Stat520PSyllabus extends React.Component {
             </li>
             <li>
               <Citation
-                authors="A. Gelman, J. Carlin, H. Stern, D. Dunson, A. Vehtari, D. Rubin" 
+                authors="A. Gelman, J. Carlin, H. Stern, D. Dunson, A. Vehtari, D. Rubin"
                 link="http://www.stat.columbia.edu/~gelman/book/BDA3.pdf"
                 title="Bayesian data analysis, 3rd edition"
                 venue="CRC Press"
@@ -497,7 +502,7 @@ class Stat520PSyllabus extends React.Component {
                 </li>
                 <li>
                   <Citation
-                    authors="I. Dewancker, M. McCourt, S. Clark."
+                    authors="I. Dewancker, M. McCourt, S. Clark"
                     link="https://static.sigopt.com/b/20a144d208ef255d3b981ce419667ec25d8412e2/static/pdf/SigOpt_Bayesian_Optimization_Primer.pdf"
                     title="Bayesian optimization primer"
                     year={ 2015 }
@@ -506,10 +511,64 @@ class Stat520PSyllabus extends React.Component {
               </ul>
             </li>
             <li>
-              <Link href="https://ax.dev">AX</Link> and <Link href="https://botorch.org">BoTorch</Link> software libraries.
+              <Link href="https://ax.dev">Ax</Link> and <Link href="https://botorch.org">BoTorch</Link> software libraries.
             </li>
           </ul>
         </Section>
+        <Section id="academic-integrity">
+          <SmallH2>Academic Integrity and Generative AI</SmallH2>
+          <p>
+            All work that you submit must be your own (or your project partner's).
+            While you may collaborate on all assignments,
+            you must acknowledge any ideas, text, or code that you draw from others,
+            including papers, websites, classmates, and AI tools
+            (see the <Link inside href="#generative-ai">generative AI policy</Link>).
+            Suspected academic misconduct will be handled according to
+            UBC's <Link href="https://vancouver.calendar.ubc.ca/campus-wide-policies-and-regulations/student-conduct-and-discipline/discipline-academic-misconduct">
+              regulations on academic misconduct
+            </Link>.
+          </p>
+
+          <SmallH3 id="generative-ai">Generative AI</SmallH3>
+          <ul>
+            <li>
+              <strong>Each assignment has its own rules</strong>, stated in its instructions.
+              They take precedence over the general rules below.
+            </li>
+            <li>
+              <strong>Use AI as a smart reference, not as a substitute for your own work.</strong>{" "}
+              Asking an AI tool to explain a concept, help debug an error, or point you to the right part of
+              the BoTorch documentation is fine.
+              Using it to answer assignment questions or to write large blocks of code is not.
+            </li>
+            <li>
+              <strong>Acknowledge your use of AI.</strong>{" "}
+              If an AI tool shaped something you submit, say how.
+            </li>
+            <li>
+              <strong>There is nothing to gain from relying on it.</strong>{" "}
+              I have kept the assessments light and structured to build fluency in the material,
+              and grading is generous and predominantly effort-based.
+              Handing your work to an AI tool won't improve your grade; it will only cheat you out of your own learning.
+            </li>
+            <li>
+              <strong>The final assessment will show what you have learned.</strong>{" "}
+              It is largely based on oral presentations and in-class discussion,
+              so I will be able to tell whether you have really learned the material or relied on generative AI.
+            </li>
+          </ul>
+          <p>
+            In the spirit of transparency that I am asking for, let me disclose my own AI usage:
+            the course materials were largely developed in 2023 without the help of AI.
+            In preparing for this course, I used AI tools to convert my handwritten lecture notes into online notes
+            (including reorganizing them for this year's lecture order and redrawing the figures),
+            to update the demos and coding exercise to the new BoTorch API (and to help design its new parts),
+            to draft edits to this website,
+            and to check for typos, inconsistencies, etc.
+            I have reviewed and edited everything, and any errors are my own.
+          </p>
+        </Section>
+
         <Section>
           <SmallH2>Policies and Values</SmallH2>
           <p>
@@ -524,7 +583,7 @@ class Stat520PSyllabus extends React.Component {
             UBC values academic honesty and students are expected to
             acknowledge the ideas generated by others and to uphold the highest
             academic standards in all of their actions. Details of the policies
-            and how to access support are available <Link href="http://senate.ubc.ca/policies-resources-support-student-success">here</Link>.
+            and how to access support are available <Link href="https://senate.ubc.ca/policies-resources-support-student-success">here</Link>.
           </p>
         </Section>
       </div>

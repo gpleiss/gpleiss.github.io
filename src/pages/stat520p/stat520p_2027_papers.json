@@ -1,0 +1,119 @@
+[
+  {
+    "Group": "High-Dimensional BO",
+    "Paper": "Scalable Global Optimization via Local Bayesian Optimization",
+    "Tags": "high-dimensional BO",
+    "Date": 2019,
+    "URL": "https://arxiv.org/abs/1910.01739",
+    "Venue": "NeurIPS",
+    "Authors": "David Eriksson, Michael Pearce, Jacob R. Gardner, Ryan Turner, Matthias Poloczek"
+  },
+  {
+    "Group": "High-Dimensional BO",
+    "Paper": "Vanilla Bayesian Optimization Performs Great in High Dimensions",
+    "Tags": "high-dimensional BO",
+    "Date": 2024,
+    "URL": "https://arxiv.org/abs/2402.02229",
+    "Venue": "ICML",
+    "Authors": "Carl Hvarfner, Erik Orm Hellsten, Luigi Nardi"
+  },
+  {
+    "Group": "High-Dimensional BO",
+    "Paper": "We Still Don't Understand High-Dimensional Bayesian Optimization",
+    "Tags": "high-dimensional BO",
+    "Date": 2025,
+    "URL": "https://arxiv.org/abs/2512.00170",
+    "Venue": "",
+    "Authors": "Colin Doumont, Donney Fan, Natalie Maus, Jacob R. Gardner, Henry Moss, Geoff Pleiss"
+  },
+  {
+    "Group": "Extensions of BO",
+    "Paper": "Preferential Bayesian Optimization",
+    "Tags": "preference BO",
+    "Date": 2017,
+    "URL": "https://arxiv.org/abs/1704.03651",
+    "Venue": "ICML",
+    "Authors": "Javier González, Zhenwen Dai, Andreas Damianou, Neil D. Lawrence"
+  },
+  {
+    "Group": "Extensions of BO",
+    "Paper": "Sample-Efficient Optimization in the Latent Space of Deep Generative Models via Weighted Retraining",
+    "Tags": "latent space BO",
+    "Date": 2020,
+    "URL": "https://arxiv.org/abs/2006.09191",
+    "Venue": "NeurIPS",
+    "Authors": "Austin Tripp, Erik Daxberger, José Miguel Hernández-Lobato"
+  },
+  {
+    "Group": "Extensions of BO",
+    "Paper": "A Flexible Framework for Multi-Objective Bayesian Optimization using Random Scalarizations",
+    "Tags": "multi-objective BO",
+    "Date": 2019,
+    "URL": "https://arxiv.org/abs/1805.12168",
+    "Venue": "UAI",
+    "Authors": "Biswajit Paria, Kirthevasan Kandasamy, Barnabás Póczos"
+  },
+  {
+    "Group": "Extensions of BO",
+    "Paper": "Bayesian Optimization of Function Networks",
+    "Tags": "grey-box BO",
+    "Date": 2021,
+    "URL": "https://arxiv.org/abs/2112.15311",
+    "Venue": "NeurIPS",
+    "Authors": "Raul Astudillo, Peter I. Frazier"
+  },
+  {
+    "Group": "Extensions of BO",
+    "Paper": "Cost-aware Bayesian Optimization via the Pandora's Box Gittins Index",
+    "Tags": "cost-aware BO",
+    "Date": 2024,
+    "URL": "https://arxiv.org/abs/2406.20062",
+    "Venue": "NeurIPS",
+    "Authors": "Qian Xie, Raul Astudillo, Peter I. Frazier, Ziv Scully, Alexander Terenin"
+  },
+  {
+    "Group": "Extensions of BO",
+    "Paper": "Bayesian Optimization with Inequality Constraints",
+    "Tags": "constrained BO",
+    "Date": 2014,
+    "URL": "https://proceedings.mlr.press/v32/gardner14.html",
+    "Venue": "ICML",
+    "Authors": "Jacob R. Gardner, Matt J. Kusner, Zhixiang (Eddie) Xu, Kilian Q. Weinberger, John P. Cunningham"
+  },
+  {
+    "Group": "Extensions of BO",
+    "Paper": "Bayesian Algorithm Execution: Estimating Computable Properties of Black-box Functions Using Mutual Information",
+    "Tags": "generalizations of BO",
+    "Date": 2021,
+    "URL": "https://arxiv.org/abs/2104.09460",
+    "Venue": "ICML",
+    "Authors": "Willie Neiswanger, Ke Alexander Wang, Stefano Ermon"
+  },
+  {
+    "Group": "Computational/Theoretical Aspects",
+    "Paper": "Unexpected Improvements to Expected Improvement for Bayesian Optimization",
+    "Tags": "computation",
+    "Date": 2023,
+    "URL": "https://arxiv.org/abs/2310.20708",
+    "Venue": "NeurIPS",
+    "Authors": "Sebastian Ament, Samuel Daulton, David Eriksson, Maximilian Balandat, Eytan Bakshy"
+  },
+  {
+    "Group": "Computational/Theoretical Aspects",
+    "Paper": "Efficiently Sampling Functions from Gaussian Process Posteriors",
+    "Tags": "computation",
+    "Date": 2020,
+    "URL": "https://arxiv.org/abs/2002.09309",
+    "Venue": "ICML",
+    "Authors": "James T. Wilson, Viacheslav Borovitskiy, Alexander Terenin, Peter Mostowsky, Marc Peter Deisenroth"
+  },
+  {
+    "Group": "Computational/Theoretical Aspects",
+    "Paper": "On Information Gain and Regret Bounds in Gaussian Process Bandits",
+    "Tags": "theory",
+    "Date": 2021,
+    "URL": "https://arxiv.org/abs/2009.06966",
+    "Venue": "AISTATS",
+    "Authors": "Sattar Vakili, Kia Khezeli, Victor Picheny"
+  }
+]

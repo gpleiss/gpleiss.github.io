@@ -27,7 +27,7 @@ class Stat520P extends React.Component {
       <div>
         <Header>
           <H1 mb="0">STAT520P: Bayesian Optimization</H1>
-          <H2>Oct-Dec 2023</H2>
+          <H2>Jan-Feb 2027</H2>
         </Header>
 
         <div className="container">
@@ -44,7 +44,7 @@ class Stat520P extends React.Component {
                   <NavLinkCustom to="/teaching/stat520p/papers.html">Special Topics Papers</NavLinkCustom>
                 </NavItem>
                 <NavItem>
-                  <Link className="nav-link" href="https://canvas.ubc.ca/courses/135093">Canvas Course Page</Link>
+                  <Link className="nav-link" href="https://canvas.ubc.ca/courses/198960">Canvas Course Page</Link>
                 </NavItem>
                 <NavItem>
                   <Link className="nav-link" href="https://bayesoptbook.com#download">Textbook</Link>

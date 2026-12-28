@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Geoff Pleiss">
+<meta name="dcterms.date" content="2026-12-14">
+
+<title>Lecture 5: Gaussian Process Kernels</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="lecture_05_kernels_files/libs/clipboard/clipboard.min.js"></script>
+<script src="lecture_05_kernels_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="lecture_05_kernels_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="lecture_05_kernels_files/libs/quarto-html/popper.min.js"></script>
+<script src="lecture_05_kernels_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="lecture_05_kernels_files/libs/quarto-html/anchor.min.js"></script>
+<link href="lecture_05_kernels_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="lecture_05_kernels_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="lecture_05_kernels_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="lecture_05_kernels_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="lecture_05_kernels_files/libs/bootstrap/bootstrap-8ffd5f67044e5306d9846f29df41dda5.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link active" data-scroll-target="#learning-objectives">Learning Objectives</a></li>
+  <li><a href="#from-lecture-4" id="toc-from-lecture-4" class="nav-link" data-scroll-target="#from-lecture-4">From Lecture 4</a></li>
+  <li><a href="#the-prior-mean-mucdot" id="toc-the-prior-mean-mucdot" class="nav-link" data-scroll-target="#the-prior-mean-mucdot">The Prior Mean <span class="math inline">\(\mu(\cdot)\)</span></a></li>
+  <li><a href="#the-kernel-kcdot-cdot" id="toc-the-kernel-kcdot-cdot" class="nav-link" data-scroll-target="#the-kernel-kcdot-cdot">The Kernel <span class="math inline">\(k(\cdot, \cdot)\)</span></a>
+  <ul class="collapse">
+  <li><a href="#every-kernel-is-a-feature-expansion" id="toc-every-kernel-is-a-feature-expansion" class="nav-link" data-scroll-target="#every-kernel-is-a-feature-expansion">Every Kernel Is a Feature Expansion</a></li>
+  <li><a href="#universal-approximation" id="toc-universal-approximation" class="nav-link" data-scroll-target="#universal-approximation">Universal Approximation</a></li>
+  </ul></li>
+  <li><a href="#the-kernel-specifies-prior-functional-properties-of-the-gp" id="toc-the-kernel-specifies-prior-functional-properties-of-the-gp" class="nav-link" data-scroll-target="#the-kernel-specifies-prior-functional-properties-of-the-gp">The Kernel Specifies (Prior) Functional Properties of the GP</a>
+  <ul class="collapse">
+  <li><a href="#polynomial-and-linear" id="toc-polynomial-and-linear" class="nav-link" data-scroll-target="#polynomial-and-linear">Polynomial (and Linear)</a></li>
+  <li><a href="#matérnnu" id="toc-matérnnu" class="nav-link" data-scroll-target="#matérnnu">Matérn(<span class="math inline">\(\nu\)</span>)</a></li>
+  <li><a href="#squared-exponential-rbf" id="toc-squared-exponential-rbf" class="nav-link" data-scroll-target="#squared-exponential-rbf">Squared Exponential / RBF</a></li>
+  </ul></li>
+  <li><a href="#modifications-and-compositions" id="toc-modifications-and-compositions" class="nav-link" data-scroll-target="#modifications-and-compositions">Modifications and Compositions</a></li>
+  <li><a href="#kernel-families-and-their-invariances" id="toc-kernel-families-and-their-invariances" class="nav-link" data-scroll-target="#kernel-families-and-their-invariances">Kernel Families and Their Invariances</a>
+  <ul class="collapse">
+  <li><a href="#dot-product-kernels" id="toc-dot-product-kernels" class="nav-link" data-scroll-target="#dot-product-kernels">Dot-Product Kernels</a></li>
+  <li><a href="#stationary-kernels" id="toc-stationary-kernels" class="nav-link" data-scroll-target="#stationary-kernels">Stationary Kernels</a></li>
+  <li><a href="#isotropic-kernels" id="toc-isotropic-kernels" class="nav-link" data-scroll-target="#isotropic-kernels">Isotropic Kernels</a></li>
+  </ul></li>
+  <li><a href="#beyond-mathbb-rd" id="toc-beyond-mathbb-rd" class="nav-link" data-scroll-target="#beyond-mathbb-rd">Beyond <span class="math inline">\(\mathbb R^D\)</span></a></li>
+  <li><a href="#choosing-a-kernel" id="toc-choosing-a-kernel" class="nav-link" data-scroll-target="#choosing-a-kernel">Choosing a Kernel</a>
+  <ul class="collapse">
+  <li><a href="#the-correct-way-fewer-than-100-observations" id="toc-the-correct-way-fewer-than-100-observations" class="nav-link" data-scroll-target="#the-correct-way-fewer-than-100-observations">The “Correct” Way (fewer than ~100 observations)</a></li>
+  <li><a href="#more-common-more-than-100-observations-type-ii-mle" id="toc-more-common-more-than-100-observations-type-ii-mle" class="nav-link" data-scroll-target="#more-common-more-than-100-observations-type-ii-mle">More Common (more than ~100 observations): Type-II MLE</a></li>
+  </ul></li>
+  <li><a href="#the-common-approach" id="toc-the-common-approach" class="nav-link" data-scroll-target="#the-common-approach">The Common Approach</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Lecture 5: Gaussian Process Kernels</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Geoff Pleiss </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 14, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="learning-objectives" class="level2">
+<h2 class="anchored" data-anchor-id="learning-objectives">Learning Objectives</h2>
+<ol type="1">
+<li>Explain why every kernel must be positive definite, and why (almost) every kernel is a possibly infinite feature expansion.</li>
+<li>Explain what universal approximation does and does not guarantee.</li>
+<li>Describe the sample-path properties and (prior) invariances of common kernels: polynomial, Matérn and RBF.</li>
+<li>Build new kernels with lengthscales, outputscales, sums and products.</li>
+<li>Fit kernel hyperparameters by maximizing the marginal likelihood, and refit them inside the BO loop.</li>
+</ol>
+<p><strong>Reading:</strong> Garnett Ch. 3 and 4.3.<br> <strong>Resource:</strong> David Duvenaud’s <a href="https://www.cs.toronto.edu/~duvenaud/cookbook/">kernel cookbook</a>.</p>
+</section>
+<section id="from-lecture-4" class="level2">
+<h2 class="anchored" data-anchor-id="from-lecture-4">From Lecture 4</h2>
+<div class="callout callout-style-default callout-note callout-titled" title="Recap: GP Regression (Lecture 4)">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Recap: GP Regression (Lecture 4)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Prior:</strong>
+<ul>
+<li>Function space: <span class="math inline">\(f(\cdot) \sim \mathcal{GP}\bigl(\mu(\cdot), k(\cdot, \cdot)\bigr)\)</span>.</li>
+<li>Weight space: <span class="math inline">\(f(\cdot) = \boldsymbol z^\top(\cdot) \boldsymbol w\)</span>, <span class="math inline">\(\boldsymbol w \sim \mathcal N(\boldsymbol 0, \boldsymbol I)\)</span>.</li>
+<li>These are <strong>equivalent</strong> when <span class="math inline">\(\mu(\cdot) = 0\)</span> and <span class="math inline">\(k(\boldsymbol x, \boldsymbol x') = \boldsymbol z^\top(\boldsymbol x) \boldsymbol z(\boldsymbol x')\)</span>.</li>
+</ul></li>
+<li><strong>Observe:</strong> <span class="math inline">\(\mathcal D = \{(\boldsymbol x_i, y_i)\}_{i=1}^N\)</span>, with <span class="math inline">\(y_i = f(\boldsymbol x_i) + \sigma \varepsilon_i\)</span> and <span class="math inline">\(\varepsilon_i \overset{\mathrm{iid}}{\sim} \mathcal N(0, 1)\)</span>.</li>
+<li><strong>Posterior:</strong> <span class="math display">\[
+\underbrace{\begin{bmatrix} f(\boldsymbol x'_1) \\ \vdots \\ f(\boldsymbol x'_M) \end{bmatrix}}_{\boldsymbol \phi'} \Bigm| \mathcal D \sim \mathcal N\bigl( \boldsymbol \mu'_{\mathcal D}, \; \boldsymbol K''_{\mathcal D} \bigr),
+\qquad
+\begin{aligned}
+\boldsymbol \mu'_{\mathcal D} &amp;= \boldsymbol \mu' + \boldsymbol K'^\top (\boldsymbol K + \sigma^2 \boldsymbol I)^{-1} (\boldsymbol y - \boldsymbol \mu) \\
+\boldsymbol K''_{\mathcal D} &amp;= \boldsymbol K'' - \boldsymbol K'^\top (\boldsymbol K + \sigma^2 \boldsymbol I)^{-1} \boldsymbol K'
+\end{aligned}
+\]</span></li>
+</ul>
+</div>
+</div>
+<p>Lecture 4 derived a GP from Bayesian linear regression with polynomial features, which gave <span class="math inline">\(\mu(\cdot) = 0\)</span> and <span class="math inline">\(k(x, x') = (1 + x x')^{d-1}\)</span>. As a BO surrogate, this kernel has two problems:</p>
+<ul>
+<li><strong>Finitely many features:</strong> every sample path is a polynomial of degree <span class="math inline">\(d - 1\)</span>. If <span class="math inline">\(f\)</span> isn’t one, the posterior can’t converge to it, no matter how much data we collect.</li>
+<li><strong>“Nearby inputs are similar” isn’t built in:</strong> the covariance depends on <em>where</em> <span class="math inline">\(x\)</span> and <span class="math inline">\(x'\)</span> are, not on <em>how far apart</em> they are, and the prior variance <span class="math inline">\(k(x, x) = (1 + x^2)^{d-1}\)</span> explodes for <span class="math inline">\(|x| &gt; 1\)</span>.</li>
+</ul>
+<p>The sausage plots in Lectures 1–4 used a GP prior with a different <span class="math inline">\(k(\cdot, \cdot)\)</span> (the RBF kernel, below), under which nearby sugar amounts are strongly correlated and distant ones are nearly independent.</p>
+<p><strong>This lecture:</strong> choosing <span class="math inline">\(\mu(\cdot)\)</span> and <span class="math inline">\(k(\cdot, \cdot)\)</span> (alternatively, choosing <span class="math inline">\(\boldsymbol z(\cdot)\)</span>):</p>
+<ul>
+<li>what makes a valid kernel, and what it means for a kernel to have infinitely many features;</li>
+<li>which kernels encode which assumptions about <span class="math inline">\(f\)</span>;</li>
+<li>how to fit a kernel’s hyperparameters, and where that happens in the BO loop.</li>
+</ul>
+</section>
+<section id="the-prior-mean-mucdot" class="level2">
+<h2 class="anchored" data-anchor-id="the-prior-mean-mucdot">The Prior Mean <span class="math inline">\(\mu(\cdot)\)</span></h2>
+<p><strong>Common choices:</strong></p>
+<ul>
+<li><span class="math inline">\(\mu(\boldsymbol x) = 0\)</span> ← the most common choice</li>
+<li><span class="math inline">\(\mu(\boldsymbol x) = c\)</span>, with <span class="math inline">\(c \in \mathbb R\)</span></li>
+<li><span class="math inline">\(\mu(\boldsymbol x) = \boldsymbol c^\top \boldsymbol x\)</span>, with <span class="math inline">\(\boldsymbol c \in \mathbb R^D\)</span></li>
+</ul>
+<p><strong>Key idea:</strong> we can always just shift and scale <span class="math inline">\(\boldsymbol y\)</span>, so a zero prior mean is usually fine.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Think about it">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Think about it
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>When would we want to use a (non-zero) prior mean?</p>
+</div>
+</div>
+</section>
+<section id="the-kernel-kcdot-cdot" class="level2">
+<h2 class="anchored" data-anchor-id="the-kernel-kcdot-cdot">The Kernel <span class="math inline">\(k(\cdot, \cdot)\)</span></h2>
+<p>Recall from last lecture: <span class="math inline">\(\mu(\cdot)\)</span> can be <strong>any</strong> function, but <span class="math inline">\(k(\cdot, \cdot)\)</span> must be a <strong>positive-definite function</strong>.</p>
+<p><strong>Definition (positive-definite function):</strong> <span class="math inline">\(k : \mathcal X \times \mathcal X \to \mathbb R\)</span> is positive definite if it is symmetric, <span class="math inline">\(k(\boldsymbol x, \boldsymbol x') = k(\boldsymbol x', \boldsymbol x)\)</span>, and for <strong>any</strong> <span class="math inline">\(N\)</span> and <strong>any</strong> inputs <span class="math inline">\(\boldsymbol x_1, \ldots, \boldsymbol x_N \in \mathcal X\)</span>, the matrix <span class="math inline">\(\boldsymbol K\)</span> with entries <span class="math inline">\(K_{ij} = k(\boldsymbol x_i, \boldsymbol x_j)\)</span> is positive semi-definite: <span class="math display">\[
+\boldsymbol c^\top \boldsymbol K \boldsymbol c = \sum_{i=1}^N \sum_{j=1}^N c_i c_j \, k(\boldsymbol x_i, \boldsymbol x_j) \geq 0 \qquad \text{for all } \boldsymbol c \in \mathbb R^N.
+\]</span></p>
+<ul>
+<li><strong>Why?</strong> <span class="math inline">\(\boldsymbol K\)</span> is the covariance matrix of <span class="math inline">\(\boldsymbol \phi = [f(\boldsymbol x_1), \ldots, f(\boldsymbol x_N)]^\top\)</span>, so <span class="math inline">\(\boldsymbol c^\top \boldsymbol K \boldsymbol c = \mathrm{Var}[\boldsymbol c^\top \boldsymbol \phi]\)</span> must be non-negative. If <span class="math inline">\(k\)</span> is not positive definite, the GP doesn’t exist.</li>
+<li><strong>Checking this condition directly is hard.</strong> In practice, we build kernels from a small set of known positive-definite functions, using operations that preserve positive definiteness (see <a href="#modifications-and-compositions">Modifications and Compositions</a>).</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled" title="Exercise: Feature-Based Kernels">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise: Feature-Based Kernels
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Show that any kernel of the form <span class="math inline">\(k(\boldsymbol x, \boldsymbol x') = \boldsymbol z^\top(\boldsymbol x) \boldsymbol z(\boldsymbol x')\)</span> (such as our polynomial kernel from last lecture) is positive definite.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>Stack the features into <span class="math inline">\(\boldsymbol Z = [\boldsymbol z(\boldsymbol x_1), \ldots, \boldsymbol z(\boldsymbol x_N)]^\top\)</span>, so that <span class="math inline">\(\boldsymbol K = \boldsymbol Z \boldsymbol Z^\top\)</span>. Then <span class="math inline">\(\boldsymbol c^\top \boldsymbol K \boldsymbol c = \Vert \boldsymbol Z^\top \boldsymbol c \Vert_2^2 \geq 0\)</span> for any <span class="math inline">\(\boldsymbol c\)</span>.</p>
+</details>
+</div>
+</div>
+<section id="every-kernel-is-a-feature-expansion" class="level3">
+<h3 class="anchored" data-anchor-id="every-kernel-is-a-feature-expansion">Every Kernel Is a Feature Expansion</h3>
+<p>The exercise shows that features give a kernel. The converse (almost) holds too, if we allow <strong>infinitely many</strong> features.</p>
+<p><strong>Theorem</strong>: if <span class="math inline">\(k\)</span> is a continuous positive-definite function on a compact <span class="math inline">\(\mathcal X\)</span>, then there are features <span class="math inline">\(z_1(\cdot), z_2(\cdot), \ldots\)</span> (possibly infinitely many) such that <span class="math display">\[
+k(\boldsymbol x, \boldsymbol x') = \sum_{j=1}^\infty z_j(\boldsymbol x) \, z_j(\boldsymbol x') = \boldsymbol z^\top(\boldsymbol x) \boldsymbol z(\boldsymbol x').
+\]</span></p>
+<div class="callout callout-style-default callout-note callout-titled" title="(Optional) Mercer's Theorem, More Precisely">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>(Optional) Mercer’s Theorem, More Precisely
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Under the same conditions, <span class="math display">\[
+k(\boldsymbol x, \boldsymbol x') = \sum_{j=1}^\infty \lambda_j \, \psi_j(\boldsymbol x) \, \psi_j(\boldsymbol x'),
+\]</span> where <span class="math inline">\(\lambda_1 \geq \lambda_2 \geq \cdots \geq 0\)</span> and <span class="math inline">\(\psi_1, \psi_2, \ldots\)</span> are the eigenvalues and orthonormal eigenfunctions of the integral operator <span class="math inline">\(g(\cdot) \mapsto \int_{\mathcal X} k(\cdot, \boldsymbol x') \, g(\boldsymbol x') \, \mathrm{d}\boldsymbol x'\)</span>, and the sum converges absolutely and uniformly. The features are <span class="math inline">\(z_j(\boldsymbol x) = \sqrt{\lambda_j} \, \psi_j(\boldsymbol x)\)</span>.</p>
+</div>
+</div>
+</div>
+<ul>
+<li>So every (non-pathological) GP is Bayesian linear regression, <span class="math inline">\(f = \boldsymbol z^\top \boldsymbol w\)</span> with <span class="math inline">\(\boldsymbol w \sim \mathcal N(\boldsymbol 0, \boldsymbol I)\)</span>, with a possibly infinite number of features.</li>
+<li><strong>Degenerate kernels</strong> have finitely many features. Lecture 4’s polynomial kernel is one, by the binomial theorem: <span class="math display">\[
+(1 + x x')^{d-1} = \sum_{i=0}^{d-1} \tbinom{d-1}{i} (x x')^i = \sum_{i=0}^{d-1} \underbrace{\sqrt{\tbinom{d-1}{i}} \, x^i}_{z_i(x)} \; \underbrace{\sqrt{\tbinom{d-1}{i}} \, x'^i}_{z_i(x')}
+\]</span></li>
+<li><strong>Non-degenerate kernels</strong> have infinitely many. Weight-space inference is then impossible (<span class="math inline">\(\boldsymbol w\)</span> is infinite-dimensional). The kernel trick from Lecture 4 goes from convenient to essential.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled" title="Exercise: A Kernel With Infinitely Many Features">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise: A Kernel With Infinitely Many Features
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For <span class="math inline">\(x, x' \in \mathbb R\)</span>, find features <span class="math inline">\(z_0(x), z_1(x), \ldots\)</span> such that <span class="math display">\[k(x, x') = e^{-\frac 1 2 (x - x')^2} = \sum_{n=0}^\infty z_n(x) \, z_n(x').\]</span> <em>Hint:</em> expand the square, and use the Taylor series of <span class="math inline">\(e^{x x'}\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math display">\[
+e^{-\frac 1 2 (x - x')^2}
+= e^{-\frac 1 2 x^2} \, e^{-\frac 1 2 x'^2} \, e^{x x'}
+= \sum_{n=0}^\infty \underbrace{\frac{x^n e^{-\frac 1 2 x^2}}{\sqrt{n!}}}_{z_n(x)} \, \underbrace{\frac{x'^n e^{-\frac 1 2 x'^2}}{\sqrt{n!}}}_{z_n(x')}
+\]</span></p>
+<p>These are polynomial features of <strong>every</strong> degree, damped by <span class="math inline">\(e^{-\frac 1 2 x^2}\)</span> so that the prior variance stays bounded (<span class="math inline">\(k(x, x) = 1\)</span>). Compare Lecture 4’s kernel: polynomials up to degree <span class="math inline">\(d - 1\)</span> only, with no damping.</p>
+</details>
+</div>
+</div>
+</section>
+<section id="universal-approximation" class="level3">
+<h3 class="anchored" data-anchor-id="universal-approximation">Universal Approximation</h3>
+<p>With infinitely many (suitable) features, a GP can fit any continuous objective.</p>
+<p><strong>Universal approximator:</strong> for a <strong>universal</strong> kernel (e.g.&nbsp;RBF and Matérn, below), and under regularity conditions, as the observations fill <span class="math inline">\(\mathcal X\)</span>, <span class="math display">\[
+\forall \boldsymbol x \in \mathcal X: \quad \lim_{N \to \infty} \Bigl( \mathbb E[f(\boldsymbol x) \mid \boldsymbol y] - \mathbb E[y \mid \boldsymbol x] \Bigr) \to 0 \quad \text{(uniformly, in probability)}
+\]</span></p>
+<div class="callout callout-style-default callout-note callout-titled" title="Why GPs Are So Powerful">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why GPs Are So Powerful
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>With a universal kernel, a GP is a <strong>universal approximator</strong> that still has a <strong>closed-form posterior</strong> (Lecture 4). Few models offer both: Bayesian linear regression with finitely many features has a closed-form posterior but isn’t universal, and Bayesian neural networks are universal but have intractable posteriors.</p>
+</div>
+</div>
+<ul>
+<li>Degenerate kernels are <strong>not</strong> universal: a GP with the polynomial kernel can only ever fit polynomials of degree <span class="math inline">\(d - 1\)</span>.</li>
+<li><strong>Caveat:</strong> being a universal approximator does <strong>not</strong> imply sample efficiency.</li>
+</ul>
+</section>
+</section>
+<section id="the-kernel-specifies-prior-functional-properties-of-the-gp" class="level2">
+<h2 class="anchored" data-anchor-id="the-kernel-specifies-prior-functional-properties-of-the-gp">The Kernel Specifies (Prior) Functional Properties of the GP</h2>
+<p>The kernel has <strong>lots of influence</strong> on the distribution of functions! It determines</p>
+<ul>
+<li>continuity and differentiability,</li>
+<li>how many features there are (degenerate or not; see above), and</li>
+<li>invariances (see <a href="#kernel-families-and-their-invariances">Kernel Families</a>).</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Demo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Demo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/kernel_demo.ipynb"><code>kernel_demo.ipynb</code></a>: how the kernel controls invariance, continuity and differentiability of GP samples.</p>
+</div>
+</div>
+<section id="polynomial-and-linear" class="level3">
+<h3 class="anchored" data-anchor-id="polynomial-and-linear">Polynomial (and Linear)</h3>
+<p><span class="math display">\[
+k_{\mathrm{poly}}(\boldsymbol x, \boldsymbol x') = (a + \boldsymbol x^\top \boldsymbol x')^p, \qquad a \geq 0
+\]</span></p>
+<ul>
+<li><strong>Sample paths</strong> are polynomials of degree <span class="math inline">\(p\)</span>, so they are infinitely differentiable.
+<ul>
+<li><span class="math inline">\(p = 1\)</span> is the <strong>linear</strong> kernel: Bayesian linear regression with features <span class="math inline">\([\boldsymbol x^\top, \sqrt a]^\top\)</span>, so sample paths are linear (affine, if <span class="math inline">\(a &gt; 0\)</span>).</li>
+<li><span class="math inline">\(a = 1\)</span>, <span class="math inline">\(p = d - 1\)</span> is Lecture 4’s kernel.</li>
+</ul></li>
+<li><strong>Degenerate</strong>, so not universal.</li>
+<li>The prior variance, <span class="math inline">\(k(\boldsymbol x, \boldsymbol x) = (a + \Vert \boldsymbol x \Vert_2^2)^p\)</span>, grows away from the origin.</li>
+<li>On <span class="math inline">\(\mathbb R\)</span> (with <span class="math inline">\(a &gt; 0\)</span>), there are <span class="math inline">\(p + 1\)</span> features. With <span class="math inline">\(N\)</span> observations:
+<ul>
+<li><strong>Unsaturated</strong> (<span class="math inline">\(p + 1 &lt; N\)</span>, e.g.&nbsp;linear with <span class="math inline">\(N = 5\)</span> below): the posterior can’t fit the data, yet it is <strong>confident</strong>: a narrow band that misses the observations.</li>
+<li><strong>Saturated</strong> (<span class="math inline">\(p + 1 \geq N\)</span>, e.g.&nbsp;<span class="math inline">\(p = 4\)</span> with <span class="math inline">\(N = 5\)</span> below): the posterior passes through (nearly) every observation, and its uncertainty grows quickly beyond them, driven by the high-degree terms.</li>
+</ul></li>
+<li>Mostly used as a component of compositions, e.g.&nbsp;a linear trend plus a Matérn kernel (see <a href="#modifications-and-compositions">Compositions</a>).</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/lecture05_polynomial.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two rows, each with prior samples (left) and the posterior given five noisy observations (right); inputs rescaled to [-1, 1]. Top, linear kernel (p = 1; 2 features < 5 observations): prior samples are straight lines; the posterior is a nearly flat line with a narrow band that misses most of the observations. Bottom, polynomial kernel (p = 4; 5 features = 5 observations): prior samples are quartics; the posterior mean passes through every observation, with a narrow band between the data that widens sharply beyond the outermost observations." width="740"></p>
+</figure>
+</div>
+</section>
+<section id="matérnnu" class="level3">
+<h3 class="anchored" data-anchor-id="matérnnu">Matérn(<span class="math inline">\(\nu\)</span>)</h3>
+<ul>
+<li><strong>Sample paths</strong> are continuous, and <span class="math inline">\(\lceil \nu \rceil - 1\)</span> times differentiable.
+<ul>
+<li><span class="math inline">\(\nu\)</span> controls smoothness and differentiability, which increase with <span class="math inline">\(\nu\)</span>.</li>
+</ul></li>
+<li><strong>The common default,</strong> <span class="math inline">\(\nu = 5/2\)</span>, with <span class="math inline">\(r = \Vert \boldsymbol x - \boldsymbol x' \Vert_2\)</span>: <span class="math display">\[
+k_{5/2}(\boldsymbol x, \boldsymbol x') = \left( 1 + \sqrt 5 \, r + \tfrac 5 3 r^2 \right) e^{-\sqrt 5 \, r}
+\]</span></li>
+<li>As <span class="math inline">\(\nu \to \infty\)</span>, the Matérn kernel becomes the RBF kernel: <span class="math inline">\(k_\infty = k_{\mathrm{RBF}}\)</span>.</li>
+<li><strong>Non-degenerate</strong> and <strong>universal</strong>.</li>
+<li>The covariance decays with distance, so nearby inputs are similar: the posterior is confident near the data, and reverts to the prior away from it.</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/lecture05_matern_nu.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Number line for the Matérn parameter nu. nu = 1/2: k(r) = exp(-r), rough, not differentiable. nu = 5/2 (boxed, the common default): k(r) = (1 + sqrt(5) r + 5 r^2 / 3) exp(-sqrt(5) r), twice differentiable. nu = infinity: k(r) = exp(-r^2 / 2), the RBF kernel, infinitely differentiable. Smoothness and differentiability increase to the right." width="660"></p>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/lecture05_matern_samples.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="One prior sample path each for Matérn kernels with nu = 1/2 (solid, jagged and rough), nu = 5/2 (dashed, smooth with occasional sharp bends) and nu = infinity, i.e. RBF (dotted, very smooth), all generated from the same random numbers so they follow the same overall shape." width="680"></p>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/lecture05_matern52.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Titled Matérn (nu = 5/2). Left: three prior samples, smooth but with some sharp bends. Right: the posterior given five noisy observations: the mean passes near every observation, and the credible band narrows near the data and widens between and beyond the observations." width="740"></p>
+</figure>
+</div>
+</section>
+<section id="squared-exponential-rbf" class="level3">
+<h3 class="anchored" data-anchor-id="squared-exponential-rbf">Squared Exponential / RBF</h3>
+<p><span class="math display">\[
+k_{\mathrm{RBF}}(\boldsymbol x, \boldsymbol x') = e^{-\frac 1 2 \Vert \boldsymbol x - \boldsymbol x' \Vert_2^2}
+\]</span></p>
+<ul>
+<li><strong>Sample paths</strong> are infinitely differentiable (very smooth), which is often too smooth for real objective functions.</li>
+<li><strong>Non-degenerate</strong> and <strong>universal</strong>.</li>
+<li>The kernel behind every sausage plot in Lectures 1–4.</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/lecture05_rbf.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Titled RBF. Left: three prior samples, very smooth. Right: the posterior given five noisy observations, similar to the Matérn-5/2 posterior but smoother: the band narrows near the data and widens away from it." width="740"></p>
+</figure>
+</div>
+</section>
+</section>
+<section id="modifications-and-compositions" class="level2">
+<h2 class="anchored" data-anchor-id="modifications-and-compositions">Modifications and Compositions</h2>
+<p>We’ll illustrate modifications on the RBF kernel, but they can be applied to <strong>any</strong> kernel. Each modification of a positive-definite function is still <strong>positive definite</strong>:</p>
+<ul>
+<li>lengthscales and warpings evaluate the original kernel on transformed inputs, so <span class="math inline">\(\boldsymbol K\)</span> is still a kernel matrix of the original (positive-definite) kernel;</li>
+<li>an outputscale multiplies a PSD matrix <span class="math inline">\(\boldsymbol K\)</span> by <span class="math inline">\(o^2 &gt; 0\)</span>.</li>
+</ul>
+<p><strong>Lengthscale:</strong> <span class="math display">\[
+k_{\mathrm{RBF}}\left( \tfrac{\boldsymbol x}{\ell}, \tfrac{\boldsymbol x'}{\ell} \right) = e^{-\frac{1}{2\ell^2} \Vert \boldsymbol x - \boldsymbol x' \Vert_2^2}
+\]</span></p>
+<ul>
+<li><strong>Small <span class="math inline">\(\ell\)</span>:</strong> correlations decay quickly, so <span class="math inline">\(f\)</span> varies rapidly (wiggly functions), and the posterior reverts to the prior quickly away from the data.</li>
+<li><strong>Large <span class="math inline">\(\ell\)</span>:</strong> <span class="math inline">\(f\)</span> varies slowly; as <span class="math inline">\(\ell \to \infty\)</span>, sample paths become nearly constant.</li>
+<li><strong>Per-dimension lengthscales</strong> (“automatic relevance determination”, ARD): divide each input dimension by its own <span class="math inline">\(\ell_j\)</span>, i.e.&nbsp;<span class="math inline">\(k_{\mathrm{RBF}}\bigl( \boldsymbol \Lambda^{-1} \boldsymbol x, \boldsymbol \Lambda^{-1} \boldsymbol x' \bigr)\)</span> with <span class="math inline">\(\boldsymbol \Lambda = \mathrm{diag}(\ell_1, \ldots, \ell_D)\)</span>.
+<ul>
+<li>Sugar is measured in grams and baking time in minutes; there’s no reason for one lengthscale to fit both.</li>
+<li><span class="math inline">\(f\)</span> can vary quickly along one dimension and slowly along another. This is the usual default in BO.</li>
+</ul></li>
+</ul>
+<p><strong>Outputscale:</strong> <span class="math display">\[
+o^2 k_{\mathrm{RBF}}(\boldsymbol x, \boldsymbol x') = o^2 e^{-\frac 1 2 \Vert \boldsymbol x - \boldsymbol x' \Vert_2^2}
+\]</span></p>
+<ul>
+<li><span class="math inline">\(o^2\)</span> is the prior variance of <span class="math inline">\(f(\boldsymbol x)\)</span> at every <span class="math inline">\(\boldsymbol x\)</span> (since <span class="math inline">\(k_{\mathrm{RBF}}(\boldsymbol x, \boldsymbol x) = 1\)</span>), so <span class="math inline">\(o\)</span> sets the amplitude of <span class="math inline">\(f\)</span>.</li>
+<li><strong>Small <span class="math inline">\(o\)</span>:</strong> <span class="math inline">\(f\)</span> stays close to the prior mean, with narrow prior credible bands.</li>
+<li><strong>Large <span class="math inline">\(o\)</span>:</strong> <span class="math inline">\(f\)</span> takes large values, with wide prior credible bands.</li>
+</ul>
+<p><strong>Arbitrary warping</strong>, where <span class="math inline">\(\boldsymbol g_\theta\)</span> is e.g.&nbsp;a neural network: <span class="math display">\[
+k_{\mathrm{RBF}}\bigl( \boldsymbol g_\theta(\boldsymbol x), \boldsymbol g_\theta(\boldsymbol x') \bigr) = e^{-\frac 1 2 \Vert \boldsymbol g_\theta(\boldsymbol x) - \boldsymbol g_\theta(\boldsymbol x') \Vert_2^2}
+\]</span></p>
+<div class="callout callout-style-default callout-note callout-titled" title="Demo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Demo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/kernel_demo.ipynb"><code>kernel_demo.ipynb</code></a>: the effect of the lengthscale and outputscale on GP samples.</p>
+</div>
+</div>
+<p><strong>Compositions:</strong></p>
+<ul>
+<li><strong>Addition:</strong> <span class="math inline">\(k_+(\boldsymbol x, \boldsymbol x') = k_1(\boldsymbol x, \boldsymbol x') + k_2(\boldsymbol x, \boldsymbol x')\)</span>
+<ul>
+<li>Corresponds to <span class="math inline">\(f = f_1 + f_2\)</span>, with independent <span class="math inline">\(f_1 \sim \mathcal{GP}(0, k_1)\)</span> and <span class="math inline">\(f_2 \sim \mathcal{GP}(0, k_2)\)</span>.</li>
+<li>E.g. <span class="math inline">\(k(\boldsymbol x, \boldsymbol x') = k_{5/2}(x_1, x'_1) + k_{5/2}(x_2, x'_2)\)</span> gives additive functions, <span class="math inline">\(f(\boldsymbol x) = f_1(x_1) + f_2(x_2)\)</span>, with no interactions between dimensions.</li>
+</ul></li>
+<li><strong>Elementwise multiplication:</strong> <span class="math inline">\(k_\times(\boldsymbol x, \boldsymbol x') = k_1(\boldsymbol x, \boldsymbol x') \, k_2(\boldsymbol x, \boldsymbol x')\)</span>
+<ul>
+<li>E.g. <span class="math inline">\(k_{5/2}(x_1, x'_1) \, k_{5/2}(x_2, x'_2)\)</span> allows interactions between dimensions.</li>
+</ul></li>
+<li><strong>Positive definiteness is preserved:</strong> if <span class="math inline">\(k_1\)</span> and <span class="math inline">\(k_2\)</span> are positive definite, so are <span class="math inline">\(k_+\)</span> and <span class="math inline">\(k_\times\)</span>.
+<ul>
+<li><span class="math inline">\(\boldsymbol K_+ = \boldsymbol K_1 + \boldsymbol K_2\)</span>, and a sum of PSD matrices is PSD.</li>
+<li><span class="math inline">\(\boldsymbol K_\times = \boldsymbol K_1 \odot \boldsymbol K_2\)</span>, and an elementwise product of PSD matrices is PSD (the Schur product theorem).</li>
+</ul></li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Demo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Demo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/kernel_demo.ipynb"><code>kernel_demo.ipynb</code></a> and the <a href="https://www.cs.toronto.edu/~duvenaud/cookbook/">kernel cookbook</a>: samples from composite kernels.</p>
+</div>
+</div>
+</section>
+<section id="kernel-families-and-their-invariances" class="level2">
+<h2 class="anchored" data-anchor-id="kernel-families-and-their-invariances">Kernel Families and Their Invariances</h2>
+<p>We can group the kernels from this lecture by what <span class="math inline">\(k(\boldsymbol x, \boldsymbol x')\)</span> depends on. Each family builds an <strong>invariance</strong> into the prior.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Family</th>
+<th><span class="math inline">\(k(\boldsymbol x, \boldsymbol x')\)</span> depends on</th>
+<th>(Prior) invariance</th>
+<th>Kernels in this lecture</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dot-product</td>
+<td><span class="math inline">\(\boldsymbol x^\top \boldsymbol x'\)</span></td>
+<td>Rotations about the origin</td>
+<td>Polynomial, linear</td>
+</tr>
+<tr class="even">
+<td>Stationary</td>
+<td><span class="math inline">\(\boldsymbol x - \boldsymbol x'\)</span></td>
+<td>Translations</td>
+<td>Matérn, RBF (with or without per-dimension lengthscales)</td>
+</tr>
+<tr class="odd">
+<td>Isotropic</td>
+<td><span class="math inline">\(\Vert \boldsymbol x - \boldsymbol x' \Vert_2\)</span></td>
+<td>Rotations <strong>and</strong> translations</td>
+<td>Matérn, RBF (with a single lengthscale)</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/lecture05_kernel_families.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Venn diagram: inside all positive-definite kernels, the stationary kernels contain the isotropic kernels; the dot-product kernels form an overlapping family." width="380"></p>
+</figure>
+</div>
+<ul>
+<li>These invariances are <strong>only true a priori!</strong> The posterior is generally not invariant, since the data pin <span class="math inline">\(f\)</span> down at specific inputs.</li>
+<li>Other invariances are hard!</li>
+</ul>
+<section id="dot-product-kernels" class="level3">
+<h3 class="anchored" data-anchor-id="dot-product-kernels">Dot-Product Kernels</h3>
+<p><span class="math inline">\(k(\boldsymbol x, \boldsymbol x') = g(\boldsymbol x^\top \boldsymbol x')\)</span> implies invariance to rotations and reflections about the origin (for any orthogonal <span class="math inline">\(\boldsymbol Q\)</span>), since <span class="math inline">\((\boldsymbol Q \boldsymbol x)^\top (\boldsymbol Q \boldsymbol x') = \boldsymbol x^\top \boldsymbol x'\)</span>: <span class="math display">\[
+p\left( \begin{bmatrix} f(\boldsymbol x_1) \\ \vdots \\ f(\boldsymbol x_N) \end{bmatrix} = \boldsymbol a \right) = p\left( \begin{bmatrix} f(\boldsymbol Q \boldsymbol x_1) \\ \vdots \\ f(\boldsymbol Q \boldsymbol x_N) \end{bmatrix} = \boldsymbol a \right)
+\]</span></p>
+<ul>
+<li><strong>Not</strong> invariant to translations: the prior variance <span class="math inline">\(k(\boldsymbol x, \boldsymbol x) = g(\Vert \boldsymbol x \Vert_2^2)\)</span> depends on the distance from the origin.</li>
+</ul>
+</section>
+<section id="stationary-kernels" class="level3">
+<h3 class="anchored" data-anchor-id="stationary-kernels">Stationary Kernels</h3>
+<p><span class="math inline">\(k(\boldsymbol x, \boldsymbol x') = g(\boldsymbol x - \boldsymbol x')\)</span> implies invariance to translations (for any <span class="math inline">\(\boldsymbol b\)</span>): <span class="math display">\[
+p\left( \begin{bmatrix} f(\boldsymbol x_1) \\ \vdots \\ f(\boldsymbol x_N) \end{bmatrix} = \boldsymbol a \right) = p\left( \begin{bmatrix} f(\boldsymbol x_1 + \boldsymbol b) \\ \vdots \\ f(\boldsymbol x_N + \boldsymbol b) \end{bmatrix} = \boldsymbol a \right)
+\]</span></p>
+<ul>
+<li>The prior variance, <span class="math inline">\(k(\boldsymbol x, \boldsymbol x) = g(\boldsymbol 0)\)</span>, is the same everywhere.</li>
+<li>The covariance can still depend on the <strong>direction</strong> of <span class="math inline">\(\boldsymbol x - \boldsymbol x'\)</span>, not just its length: e.g.&nbsp;RBF or Matérn with per-dimension lengthscales, which depend on <span class="math inline">\(\boldsymbol \Lambda^{-1} (\boldsymbol x - \boldsymbol x')\)</span>. These are stationary but <strong>not isotropic</strong>.
+<ul>
+<li>On <span class="math inline">\(\mathbb R\)</span>, every stationary kernel is isotropic (<span class="math inline">\(g\)</span> must be even, since <span class="math inline">\(k\)</span> is symmetric), so the distinction only matters for <span class="math inline">\(D \geq 2\)</span>.</li>
+</ul></li>
+</ul>
+</section>
+<section id="isotropic-kernels" class="level3">
+<h3 class="anchored" data-anchor-id="isotropic-kernels">Isotropic Kernels</h3>
+<p><span class="math inline">\(k(\boldsymbol x, \boldsymbol x') = g(\Vert \boldsymbol x - \boldsymbol x' \Vert_2)\)</span> implies invariance to rotations and translations (for any orthogonal <span class="math inline">\(\boldsymbol Q\)</span> and any <span class="math inline">\(\boldsymbol b\)</span>): <span class="math display">\[
+p\left( \begin{bmatrix} f(\boldsymbol x_1) \\ \vdots \\ f(\boldsymbol x_N) \end{bmatrix} = \boldsymbol a \right) = p\left( \begin{bmatrix} f(\boldsymbol Q \boldsymbol x_1 + \boldsymbol b) \\ \vdots \\ f(\boldsymbol Q \boldsymbol x_N + \boldsymbol b) \end{bmatrix} = \boldsymbol a \right)
+\]</span></p>
+<ul>
+<li>The covariance depends <strong>only on the distance</strong> between inputs: the most literal version of “nearby inputs are similar” (Lecture 1).</li>
+<li>Isotropic kernels, and their per-dimension-lengthscale variants (stationary, but not isotropic), are the most common for BO.</li>
+</ul>
+<p><strong>Why stationarity/isotropy?</strong></p>
+<ul>
+<li>“Natural”</li>
+<li>Simple to specify</li>
+<li>Manny common universal kernels (e.g.&nbsp;Matern, RBF)</li>
+</ul>
+</section>
+</section>
+<section id="beyond-mathbb-rd" class="level2">
+<h2 class="anchored" data-anchor-id="beyond-mathbb-rd">Beyond <span class="math inline">\(\mathbb R^D\)</span></h2>
+<p>We can define positive-definite kernels on</p>
+<ul>
+<li>graphs,</li>
+<li>words,</li>
+<li>etc.</li>
+</ul>
+</section>
+<section id="choosing-a-kernel" class="level2">
+<h2 class="anchored" data-anchor-id="choosing-a-kernel">Choosing a Kernel</h2>
+<section id="the-correct-way-fewer-than-100-observations" class="level3">
+<h3 class="anchored" data-anchor-id="the-correct-way-fewer-than-100-observations">The “Correct” Way (fewer than ~100 observations)</h3>
+<ul>
+<li>Define a prior over kernels: <span class="math inline">\(p\bigl(k(\cdot, \cdot)\bigr)\)</span>.</li>
+<li>Marginalize out the kernel: <span class="math display">\[
+p\bigl(f(\cdot)\bigr) = \int \underbrace{p\bigl(f(\cdot) \mid k\bigr)}_{\mathcal{GP}} \, p(k) \, \mathrm{d}k
+\]</span> <span class="math display">\[
+p\bigl(f(\cdot) \mid \mathcal D\bigr) = \int p\bigl(f(\cdot) \mid k, \mathcal D\bigr) \, p(k \mid \mathcal D) \, \mathrm{d}k
+\]</span></li>
+<li><strong>Cannot compute in closed form!</strong></li>
+</ul>
+</section>
+<section id="more-common-more-than-100-observations-type-ii-mle" class="level3">
+<h3 class="anchored" data-anchor-id="more-common-more-than-100-observations-type-ii-mle">More Common (more than ~100 observations): Type-II MLE</h3>
+<p><span class="math display">\[
+\begin{aligned}
+k(\cdot, \cdot) &amp;= \arg\max_{k(\cdot, \cdot) \in \mathcal H} \; p\Bigl( \underbrace{\begin{bmatrix} y_1 \\ \vdots \\ y_N \end{bmatrix}}_{\boldsymbol y} \Bigm| \underbrace{\begin{bmatrix} \boldsymbol x_1^\top \\ \vdots \\ \boldsymbol x_N^\top \end{bmatrix}}_{\boldsymbol X}, k \Bigr) \\
+&amp;= \arg\max_{k(\cdot, \cdot) \in \mathcal H} \int p(\boldsymbol y \mid \boldsymbol \phi) \, p(\boldsymbol \phi \mid k) \, \mathrm{d}\boldsymbol \phi \qquad \left( \boldsymbol \phi = \begin{bmatrix} f(\boldsymbol x_1) &amp; \cdots &amp; f(\boldsymbol x_N) \end{bmatrix}^\top \right) \\
+&amp;= \arg\max_{k(\cdot, \cdot) \in \mathcal H} \; \mathcal N(\boldsymbol y; \boldsymbol 0, \boldsymbol K + \sigma^2 \boldsymbol I) \\
+&amp;= \arg\min_{k(\cdot, \cdot) \in \mathcal H} \; \underbrace{-\log \mathcal N(\boldsymbol y; \boldsymbol 0, \boldsymbol K + \sigma^2 \boldsymbol I)}_{\frac 1 2 \boldsymbol y^\top (\boldsymbol K + \sigma^2 \boldsymbol I)^{-1} \boldsymbol y \; + \; \frac 1 2 \log |\boldsymbol K + \sigma^2 \boldsymbol I| \; + \; \text{const}}
+\end{aligned}
+\]</span></p>
+<p><strong>Example hypothesis class</strong> (every member is positive definite, by the modification rules above): <span class="math display">\[
+\mathcal H = \left\{ o^2 \, k_{5/2}\left( \tfrac{\boldsymbol x}{\ell}, \tfrac{\boldsymbol x'}{\ell} \right) : o \in \mathbb R^+, \; \ell \in \mathbb R^+ \right\}
+\]</span> <span class="math display">\[
+o, \ell = \arg\min_{o \in \mathbb R^+, \; \ell \in \mathbb R^+} \; \tfrac 1 2 \boldsymbol y^\top (\boldsymbol K_{o, \ell} + \sigma^2 \boldsymbol I)^{-1} \boldsymbol y + \tfrac 1 2 \log |\boldsymbol K_{o, \ell} + \sigma^2 \boldsymbol I|
+\]</span></p>
+<ul>
+<li>Solve with <strong>gradient descent</strong>.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Demo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Demo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/gp_model_selection.ipynb"><code>gp_model_selection.ipynb</code></a>: fully Bayesian inference vs.&nbsp;maximum-likelihood estimation of GP hyperparameters.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="the-common-approach" class="level2">
+<h2 class="anchored" data-anchor-id="the-common-approach">The Common Approach</h2>
+<ol type="1">
+<li><strong>Choose a generic, flexible kernel family</strong>, e.g.&nbsp;<span class="math inline">\(k_{5/2}(o, \ell)\)</span> (often with per-dimension lengthscales).</li>
+<li><strong>Refit the hyperparameters every iteration</strong> (also known as <strong>model selection</strong>) as part of the BO loop’s update step:</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled" title="The BO Loop, with Model Selection">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The BO Loop, with Model Selection
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Goal:</strong> <span class="math inline">\(\arg\max_{\boldsymbol x \in \mathcal X} f(\boldsymbol x)\)</span>, using a budget of <span class="math inline">\(T\)</span> evaluations of <span class="math inline">\(f\)</span>.<br> <strong>Given</strong> initial data <span class="math inline">\(\mathcal D_0\)</span>, and a hypothesis class of kernels <span class="math inline">\(\mathcal H\)</span>.<br> <strong>For</strong> <span class="math inline">\(i = 0, \ldots, T - 1\)</span>:</p>
+<ol type="1">
+<li><span class="math inline">\(\boldsymbol x_{i+1} \gets \mathrm{policy}(f \mid \mathcal D_i) = \arg\max_{\boldsymbol x \in \mathcal X} \alpha(\boldsymbol x; \mathcal D_i)\)</span>
+<ul>
+<li><strong>Decide</strong> which input to evaluate next, using the GP posterior under the current kernel.</li>
+</ul></li>
+<li><span class="math inline">\(y_{i+1} \gets \mathrm{observe}(\boldsymbol x_{i+1})\)</span>
+<ul>
+<li><strong>Observe</strong> the expensive blackbox function.</li>
+</ul></li>
+<li><span class="math inline">\(\mathcal D_{i+1} \gets \mathcal D_i \cup \{(\boldsymbol x_{i+1}, y_{i+1})\}\)</span><br> <span class="math inline">\(k \gets \arg\max_{k \in \mathcal H} \; p(\boldsymbol y \mid \boldsymbol X, k)\)</span>, with <span class="math inline">\(\boldsymbol X, \boldsymbol y\)</span> from all of <span class="math inline">\(\mathcal D_{i+1}\)</span><br> <span class="math inline">\(p(f \mid \mathcal D_{i+1}) \gets\)</span> the GP posterior under the refit <span class="math inline">\(k\)</span> (Lecture 4)
+<ul>
+<li><strong>Update</strong> the data, <strong>refit</strong> the kernel by type-II MLE, then recompute the GP posterior.</li>
+</ul></li>
+</ol>
+<p><strong>Return</strong> <span class="math inline">\(\mathcal D_T\)</span>.</p>
+</div>
+</div>
+<ul>
+<li><strong>Why refit every iteration?</strong> With few observations the hyperparameters are poorly determined, and the estimates improve as data accrue.</li>
+<li><strong>Refitting is not free:</strong> each gradient step on the marginal likelihood costs <span class="math inline">\(\mathcal O(N^3)\)</span> (Lecture 6).</li>
+</ul>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<ol type="1">
+<li>A zero prior mean is usually fine; the kernel is the real modeling choice. Every kernel must be positive definite, since <span class="math inline">\(\boldsymbol K\)</span> is a covariance matrix.</li>
+<li>Every (continuous) kernel is a possibly infinite feature expansion. With infinitely many features, Matérn and RBF are universal approximators, but that says nothing about sample efficiency.</li>
+<li>The kernel sets the smoothness of sample paths: polynomials for the polynomial kernel, <span class="math inline">\(\lceil \nu \rceil - 1\)</span> derivatives for Matérn (<span class="math inline">\(\nu = 5/2\)</span> is the default), and infinitely many for RBF.</li>
+<li>Kernel families build in (prior) invariances: dot-product kernels to rotations, stationary kernels to translations, and isotropic kernels to both.</li>
+<li>Lengthscales set what counts as “nearby”, and outputscales set the amplitude. Sums and products of kernels are kernels.</li>
+<li>In BO, we refit the hyperparameters of a flexible kernel (e.g.&nbsp;Matérn-5/2) at every iteration, by maximizing the marginal likelihood.</li>
+</ol>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

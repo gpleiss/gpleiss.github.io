@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 240" width="660" height="240" font-family="'Times New Roman', Times, serif" font-size="16">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="black"/>
+    </marker>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="black" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <!-- nu axis -->
+  <line x1="40.0" y1="60.0" x2="640.0" y2="60.0" stroke="black" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="95.0" y1="54.0" x2="95.0" y2="66.0" stroke="black" stroke-width="1"/>
+  <line x1="320.0" y1="54.0" x2="320.0" y2="66.0" stroke="black" stroke-width="1"/>
+  <line x1="565.0" y1="54.0" x2="565.0" y2="66.0" stroke="black" stroke-width="1"/>
+  <rect x="280.0" y="46" width="80" height="50" fill="none" stroke="black" stroke-width="1.2"/>
+  <text x="95.0" y="86.0" text-anchor="middle">ν = 1/2</text>
+  <text x="320.0" y="86.0" text-anchor="middle">ν = 5/2</text>
+  <text x="565.0" y="86.0" text-anchor="middle">ν = ∞</text>
+  <text x="95.0" y="38.0" text-anchor="middle" font-size="15">rough</text>
+  <text x="320.0" y="38.0" text-anchor="middle" font-size="15">the common default</text>
+  <text x="565.0" y="38.0" text-anchor="middle" font-size="15">very smooth (= RBF)</text>
+  <!-- kernels -->
+  <text x="95.0" y="122.0" text-anchor="middle" font-size="15"><tspan font-style="italic">k</tspan><tspan dy="4" font-size="10">1/2</tspan><tspan dy="-4">(</tspan><tspan font-style="italic">r</tspan>) = e<tspan dy="-6" font-size="10">−</tspan><tspan font-style="italic" font-size="10">r</tspan></text>
+  <text x="320.0" y="122.0" text-anchor="middle" font-size="15"><tspan font-style="italic">k</tspan><tspan dy="4" font-size="10">5/2</tspan><tspan dy="-4">(</tspan><tspan font-style="italic">r</tspan>) = (1 + √5 <tspan font-style="italic">r</tspan> + 5<tspan font-style="italic">r</tspan><tspan dy="-6" font-size="10">2</tspan><tspan dy="6">/3) e</tspan><tspan dy="-6" font-size="10">−√5 </tspan><tspan font-style="italic" font-size="10">r</tspan></text>
+  <text x="565.0" y="122.0" text-anchor="middle" font-size="15"><tspan font-style="italic">k</tspan><tspan dy="4" font-size="10">∞</tspan><tspan dy="-4">(</tspan><tspan font-style="italic">r</tspan>) = e<tspan dy="-6" font-size="10">−</tspan><tspan font-style="italic" font-size="10">r</tspan><tspan font-size="10">²/2</tspan></text>
+  <text x="95.0" y="146.0" text-anchor="middle" font-size="14">not differentiable</text>
+  <text x="320.0" y="146.0" text-anchor="middle" font-size="14">twice differentiable</text>
+  <text x="565.0" y="146.0" text-anchor="middle" font-size="14">infinitely differentiable</text>
+  <!-- smoothness arrow -->
+  <line x1="95.0" y1="175.0" x2="565.0" y2="175.0" stroke="black" stroke-width="1.0" marker-end="url(#arrow)"/>
+  <text x="330.0" y="197.0" text-anchor="middle" font-size="15">more smoothness + differentiability</text>
+  <text x="330.0" y="228.0" text-anchor="middle" font-size="14">where <tspan font-style="italic">r</tspan> = ||<tspan font-style="italic" font-weight="bold">x</tspan> − <tspan font-style="italic" font-weight="bold">x</tspan>′||<tspan dy="4" font-size="10">2</tspan></text>
+</svg>

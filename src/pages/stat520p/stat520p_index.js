@@ -6,33 +6,49 @@ import pset01Instructions from './pset01/stat520p_pset1.pdf';
 import pset01Template from './pset01/stat520p_pset1.tex';
 
 
+// Static files in public/teaching/stat520p/. The lecture notes are rendered from the course repo's Quarto sources
+// (publish_notes.py there); react-snapshot must not crawl them (see "exclude" in package.json).
+const notesUrl = "/teaching/stat520p/notes/";
+export const mvnCheatSheetUrl = "/teaching/stat520p/handouts/mvn_cheat_sheet.pdf";
+const demosUrl = "https://github.com/gpleiss/gp_bo_demos/blob/main/";
+
+
+class NotesButton extends React.Component {
+  render() {
+    return (
+      <Link className="btn btn-pdf btn-sm mr-1 mb-1" role="button" href={ notesUrl + this.props.lecture + ".html" }>
+        Lecture Notes
+      </Link>
+    );
+  }
+}
+
+
+class ResourceButton extends React.Component {
+  render() {
+    return (
+      <Link className="btn btn-info btn-sm mr-1 mb-1" role="button" href={ this.props.href }>
+        { this.props.children }
+      </Link>
+    );
+  }
+}
+
+
 class Stat520PIndex extends React.Component {
   render() {
     const textbook = <Link href="https://bayesoptbook.com#download">Textbook</Link>;
+    const specialTopicsReading = "Assigned paper(s)";
+    const paperReview = <Link inside href="syllabus.html#topics-presentation">Paper review</Link>;
 
     return (
       <div className="col-12">
-        { /*
-        <Section id="announcements">
-          <SmallH2>
-            Announcements
-          </SmallH2>
-          <ul>
-            <li>
-              Topics paper presentations will start on Tuesday, November 21.
-              If you are not presenting (and not doing a final project), you will need to read each paper
-              before class and write a short review. (See <Link href="https://canvas.ubc.ca/courses/135093">Canvas</Link> for details.)
-            </li>
-          </ul>
-        </Section>
-        */ }
-
         <Section id="schedule" first>
           <SmallH2>
             Schedule
           </SmallH2>
           <p>
-            Subject to change; check <Link inside href="#announcements">announcements</Link> and Canvas!.
+            Subject to change; check Canvas for announcements!
           </p>
           <Table striped hover>
             <thead>
@@ -40,39 +56,47 @@ class Stat520PIndex extends React.Component {
                 <th>Class/Date</th>
                 <th>Class Topic</th>
                 <th>Reading Due</th>
+                <th>Resources</th>
                 <th>Assignment Due</th>
               </tr>
             </thead>
 
             <tbody>
               <tr>
-                <td>Class 1 (Tues, Oct 24)</td>
-                <td>Introduction, course logistics</td>
-                <td></td>
+                <td colSpan="5" className="text-center"><em>Part 1: Introduction to Bayesian Optimization</em></td>
+              </tr>
+
+              <tr>
+                <td>Class 1 (Tues, Jan 5)</td>
+                <td>Bayesian surrogate models and the BO loop</td>
+                <td>{ textbook } Ch. 1</td>
+                <td>
+                  <NotesButton lecture="lecture_01_surrogates_and_bo_loop" />
+                </td>
                 <td></td>
               </tr>
 
               <tr>
-                <td>Class 2 (Thurs, Oct 26)</td>
+                <td>Class 2 (Thurs, Jan 7)</td>
+                <td>Bayesian decision theory</td>
+                <td>{ textbook } Ch. 5</td>
                 <td>
-                  Gaussian processes<br />
-                  (<Link href="../../mvn_cheat_sheet.pdf">Cheat sheet on multivariate Gaussians</Link>)
+                  <NotesButton lecture="lecture_02_bayesian_decision_theory" />
                 </td>
-                <td>{ textbook } Ch. 1-2</td>
                 <td></td>
               </tr>
 
               <tr>
-                <td>Class 3 (Tues, Oct 31)</td>
+                <td>Class 3 (Tues, Jan 12)</td>
+                <td>Acquisition functions</td>
+                <td>{ textbook } Ch. 6-7</td>
                 <td>
-                  Gaussian processes and kernels<br />
-                  (<Link href="https://github.com/gpleiss/gp_bo_demos/blob/main/kernel_demo.ipynb">
-                    Jupyter demo
-                   </Link>, David Duvenaud's <Link href="https://www.cs.toronto.edu/~duvenaud/cookbook/">kernel cookbook</Link>)
+                  <NotesButton lecture="lecture_03_acquisition_functions" />
+                  <ResourceButton href={ demosUrl + "1d_bo_demo.ipynb" }>Demo: acquisition functions</ResourceButton>
+                  <ResourceButton href={ demosUrl + "1d_bo_ts_demo.ipynb" }>Demo: Thompson sampling</ResourceButton>
                 </td>
-                <td>{ textbook } Ch. 3, 9.1 (optional)</td>
                 <td>
-                  <Link href={ pset01Instructions }>Diagonstic problem set</Link>{ " " }
+                  <Link href={ pset01Instructions }>Diagnostic problem set</Link>{ " " }
                   (
                     <Link href={ pset01Template }>TeX template</Link> and{ " " }
                     <Link href="../../math_commands.tex">math_commands.tex</Link> macros file)
@@ -80,126 +104,113 @@ class Stat520PIndex extends React.Component {
               </tr>
 
               <tr>
-                <td>Class 4 (Thurs, Nov 2)</td>
-                <td>Decision theory and optimization theory</td>
-                <td>{ textbook } Ch. 5</td>
-                <td></td>
-              </tr>
-
-              <tr>
+                <td>Class 4 (Thurs, Jan 14)</td>
+                <td>Gaussian processes</td>
+                <td>{ textbook } Ch. 2</td>
                 <td>
-                  Class 5 (Tues, Nov 7)
-                  (<Link href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_demo.ipynb">
-                    Jupyter demo
-                   </Link> on BDT acquisition functions)
+                  <NotesButton lecture="lecture_04_gaussian_processes" />
+                  <ResourceButton href={ mvnCheatSheetUrl }>Cheat sheet on multivariate Gaussians</ResourceButton>
+                  <ResourceButton href={ demosUrl + "gp_demo.ipynb" }>Demo: GPs</ResourceButton>
                 </td>
-                <td>Acquisition functions</td>
-                <td>{ textbook } Ch. 6-7</td>
-                <td>Project proposal (for those choosing the project final asssessment option)</td>
+                <td></td>
               </tr>
 
               <tr>
+                <td>Class 5 (Tues, Jan 19)</td>
+                <td>Kernels and model selection</td>
+                <td>{ textbook } Ch. 3, 4.3</td>
                 <td>
-                  Class 6 (Thurs, Nov 9)
-                  (<Link href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_ucb_demo.ipynb">
-                    Jupyter demo
-                   </Link> on UCB, <Link href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_ts_demo.ipynb">
-                    Jupyter demo
-                   </Link> on Thompson sampling
-                  )
+                  <NotesButton lecture="lecture_05_kernels" />
+                  <ResourceButton href={ demosUrl + "kernel_demo.ipynb" }>Demo: kernels</ResourceButton>
+                  <ResourceButton href={ demosUrl + "gp_model_selection.ipynb" }>Demo: model selection</ResourceButton>
+                  <ResourceButton href="https://www.cs.toronto.edu/~duvenaud/cookbook/">
+                    David Duvenaud's kernel cookbook
+                  </ResourceButton>
                 </td>
-                <td>Acquisition functions</td>
-                <td></td>
-                <td></td>
+                <td>
+                  <Link inside href="syllabus.html#short-coding-exercise">Short coding exercise</Link>
+                </td>
               </tr>
 
               <tr>
-                <td colspan="4" className="text-center"><em>No Class on Nov 14</em><br />(Reading Week)</td>
-              </tr>
-
-              <tr>
-                <td>Class 7 (Thurs, Nov 16)</td>
+                <td>Class 6 (Thurs, Jan 21)</td>
                 <td>Implementation details</td>
                 <td>{ textbook } Ch. 8, 9.2</td>
-                <td>Short coding assignment</td>
+                <td>
+                  <NotesButton lecture="lecture_06_implementation" />
+                </td>
+                <td>
+                  <Link inside href="syllabus.html#research-project">Project proposal</Link>{ " " }
+                  (for those choosing the project final assessment option)
+                </td>
               </tr>
 
               <tr>
-                <td>Class 8 (Tues, Nov 21)</td>
+                <td>Class 7 (Tues, Jan 26)</td>
+                <td>Bayesian optimization theory (regret, information gain)</td>
+                <td>{ textbook } Ch. 10.1-10.4</td>
                 <td>
-                  Special Topic (Multi-Objective BO)
+                  {/* FILLIN: lecture notes (TODO 10): <NotesButton lecture="lecture_07_theory" /> */}
                 </td>
                 <td>
-                  <Link href="https://arxiv.org/abs/2109.10964">
-                    Multi-Objective Bayesian Optimization over High-Dimensional Search Spaces
-                  </Link>
+                  Theory homework (coming soon)
                 </td>
-                <td></td>
               </tr>
 
               <tr>
-                <td>Class 9 (Thurs, Nov 23)</td>
-                <td>
-                  Special Topic (Local BO)
+                <td colSpan="5" className="text-center">
+                  <em>Part 2: Current Topics in Bayesian Optimization Research</em><br />
+                  (Student-led presentations; see the <Link inside href="papers.html">special topics papers</Link>.)
                 </td>
-                <td>
-                  <Link href="https://arxiv.org/abs/1910.01739">
-                    Scalable Global Optimization via Local Bayesian
-                  </Link>
-                </td>
+              </tr>
+
+              {/* FILLIN: topics and papers for each day, once presenters sign up */}
+              <tr>
+                <td>Class 8 (Thurs, Jan 28)</td>
+                <td>Special topic (TBD)</td>
+                <td>{ specialTopicsReading }</td>
                 <td></td>
+                <td>{ paperReview }</td>
               </tr>
 
               <tr>
-                <td>Class 10 (Tues, Nov 28)</td>
-                <td>
-                  Special Topic (Mixed-Space BO)
-                </td>
-                <td>
-                  <Link href="https://arxiv.org/abs/2210.10199">
-                    Bayesian Optimization over Discrete and Mixed Spaces via Probabilistic Reparameterization
-                  </Link>
-                </td>
+                <td>Class 9 (Tues, Feb 2)</td>
+                <td>Special topic (TBD)</td>
+                <td>{ specialTopicsReading }</td>
                 <td></td>
+                <td>{ paperReview }</td>
               </tr>
 
               <tr>
-                <td>Class 11 (Thurs, Nov 30)</td>
-                <td>
-                  Special Topic (Causal BO)
-                </td>
-                <td>
-                  <Link href="https://arxiv.org/abs/2005.11741">
-                    Causal Bayesian Optimization
-                  </Link>
-                </td>
+                <td>Class 10 (Thurs, Feb 4)</td>
+                <td>Special topic (TBD)</td>
+                <td>{ specialTopicsReading }</td>
                 <td></td>
+                <td>{ paperReview }</td>
               </tr>
 
               <tr>
-                <td>Class 12 (Tues, Dec 5)</td>
-                <td>
-                  Special Topic (Preference BO)
-                </td>
-                <td>
-                  <Link href="https://arxiv.org/abs/1112.5745">
-                    Bayesian Active Learning for Classification and Preference Learning
-                  </Link>
-                </td>
+                <td>Class 11 (Tues, Feb 9)</td>
+                <td>Special topic (TBD)</td>
+                <td>{ specialTopicsReading }</td>
                 <td></td>
+                <td>{ paperReview }</td>
               </tr>
 
               <tr>
-                <td>Class 13 (Thurs, Dec 7)</td>
-                <td>
-                  Special Topic (Cost-Aware BO)
-                </td>
-                <td>
-                  <Link href="https://proceedings.mlr.press/v45/Xia15.html">
-                    Budgeted Bandit Problems with Continuous Random Costs
-                  </Link>
-                </td>
+                <td>Class 12 (Thurs, Feb 11)</td>
+                <td>Special topic (TBD)</td>
+                <td>{ specialTopicsReading }</td>
                 <td></td>
+                <td>{ paperReview }</td>
+              </tr>
+
+              <tr>
+                <td colSpan="5" className="text-center">
+                  <em>After Feb 11 (exact date TBD)</em><br />
+                  <Link inside href="syllabus.html#research-project">Research project</Link>{ " " }
+                  final presentations and code/proofs.
+                </td>
               </tr>
             </tbody>
           </Table>

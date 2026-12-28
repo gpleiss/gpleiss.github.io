@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Geoff Pleiss">
+<meta name="dcterms.date" content="2026-12-14">
+
+<title>Lecture 1: Bayesian Surrogate Models and the BO Loop</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="lecture_01_surrogates_and_bo_loop_files/libs/clipboard/clipboard.min.js"></script>
+<script src="lecture_01_surrogates_and_bo_loop_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="lecture_01_surrogates_and_bo_loop_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="lecture_01_surrogates_and_bo_loop_files/libs/quarto-html/popper.min.js"></script>
+<script src="lecture_01_surrogates_and_bo_loop_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="lecture_01_surrogates_and_bo_loop_files/libs/quarto-html/anchor.min.js"></script>
+<link href="lecture_01_surrogates_and_bo_loop_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="lecture_01_surrogates_and_bo_loop_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="lecture_01_surrogates_and_bo_loop_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="lecture_01_surrogates_and_bo_loop_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="lecture_01_surrogates_and_bo_loop_files/libs/bootstrap/bootstrap-8ffd5f67044e5306d9846f29df41dda5.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link active" data-scroll-target="#learning-objectives">Learning Objectives</a></li>
+  <li><a href="#running-example-launching-a-cookie-recipe" id="toc-running-example-launching-a-cookie-recipe" class="nav-link" data-scroll-target="#running-example-launching-a-cookie-recipe">Running Example: Launching a Cookie Recipe</a></li>
+  <li><a href="#part-1-bayesian-surrogate-modelling" id="toc-part-1-bayesian-surrogate-modelling" class="nav-link" data-scroll-target="#part-1-bayesian-surrogate-modelling">Part 1: Bayesian Surrogate Modelling</a>
+  <ul class="collapse">
+  <li><a href="#the-non-bayesian-way-maximum-likelihood-estimation-mle-and-point-estimates" id="toc-the-non-bayesian-way-maximum-likelihood-estimation-mle-and-point-estimates" class="nav-link" data-scroll-target="#the-non-bayesian-way-maximum-likelihood-estimation-mle-and-point-estimates">The Non-Bayesian Way: Maximum Likelihood Estimation (MLE) and Point Estimates</a></li>
+  <li><a href="#the-bayesian-way-prior-posterior-predictive" id="toc-the-bayesian-way-prior-posterior-predictive" class="nav-link" data-scroll-target="#the-bayesian-way-prior-posterior-predictive">The Bayesian Way: Prior, Posterior, Predictive</a></li>
+  <li><a href="#surrogate-models" id="toc-surrogate-models" class="nav-link" data-scroll-target="#surrogate-models">Surrogate Models</a></li>
+  </ul></li>
+  <li><a href="#part-2-sequential-decisions-and-the-bo-loop" id="toc-part-2-sequential-decisions-and-the-bo-loop" class="nav-link" data-scroll-target="#part-2-sequential-decisions-and-the-bo-loop">Part 2: Sequential Decisions and the BO Loop</a>
+  <ul class="collapse">
+  <li><a href="#the-bayesian-optimization-bo-loop" id="toc-the-bayesian-optimization-bo-loop" class="nav-link" data-scroll-target="#the-bayesian-optimization-bo-loop">The Bayesian Optimization (BO) Loop</a></li>
+  <li><a href="#a-greedy-policy" id="toc-a-greedy-policy" class="nav-link" data-scroll-target="#a-greedy-policy">A Greedy Policy</a></li>
+  <li><a href="#exploration-vs.-exploitation" id="toc-exploration-vs.-exploitation" class="nav-link" data-scroll-target="#exploration-vs.-exploitation">Exploration vs.&nbsp;Exploitation</a></li>
+  <li><a href="#upper-confidence-bound-ucb" id="toc-upper-confidence-bound-ucb" class="nav-link" data-scroll-target="#upper-confidence-bound-ucb">Upper Confidence Bound (UCB)</a></li>
+  </ul></li>
+  <li><a href="#part-3-from-recipes-to-continuous-inputs" id="toc-part-3-from-recipes-to-continuous-inputs" class="nav-link" data-scroll-target="#part-3-from-recipes-to-continuous-inputs">Part 3: From Recipes to Continuous Inputs</a>
+  <ul class="collapse">
+  <li><a href="#what-breaks" id="toc-what-breaks" class="nav-link" data-scroll-target="#what-breaks">What Breaks?</a></li>
+  <li><a href="#gaussian-process-surrogate-models-as-a-black-box-for-now" id="toc-gaussian-process-surrogate-models-as-a-black-box-for-now" class="nav-link" data-scroll-target="#gaussian-process-surrogate-models-as-a-black-box-for-now">Gaussian Process Surrogate Models (as a Black Box, For Now)</a></li>
+  <li><a href="#ucb-on-a-continuous-domain" id="toc-ucb-on-a-continuous-domain" class="nav-link" data-scroll-target="#ucb-on-a-continuous-domain">UCB on a Continuous Domain</a></li>
+  <li><a href="#where-were-headed" id="toc-where-were-headed" class="nav-link" data-scroll-target="#where-were-headed">Where We’re Headed</a></li>
+  </ul></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Lecture 1: Bayesian Surrogate Models and the BO Loop</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Geoff Pleiss </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 14, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="learning-objectives" class="level2">
+<h2 class="anchored" data-anchor-id="learning-objectives">Learning Objectives</h2>
+<ol type="1">
+<li>Contrast a point estimate with a Bayesian surrogate model (prior → posterior → predictive), and explain why decisions need a probabilistic representation of uncertainty.</li>
+<li>Compute and interpret the posterior mean and variance of a simple (Beta–Bernoulli) surrogate.</li>
+<li>Describe the BO loop (decide → observe → update), and the roles of the policy and the acquisition function.</li>
+<li>Explain the exploration–exploitation tradeoff, and how UCB uses posterior uncertainty to explore where the greedy policy does not.</li>
+<li>Explain why continuous inputs need a surrogate in which nearby inputs are similar, and read a GP “sausage plot”.</li>
+</ol>
+<p><strong>Reading:</strong> Garnett Ch. 1.</p>
+</section>
+<section id="running-example-launching-a-cookie-recipe" class="level2">
+<h2 class="anchored" data-anchor-id="running-example-launching-a-cookie-recipe">Running Example: Launching a Cookie Recipe</h2>
+<p>Bayesian optimization is a sequence of <strong>decisions under uncertainty</strong>: at every step, we choose where to evaluate an expensive function without knowing what we will observe. We will build intuition on a toy problem where all of the math is simple counting, and then generalize.</p>
+<ul>
+<li>Imagine we are launching a bakery. We have <span class="math inline">\(K\)</span> candidate cookie recipes. We will launch <strong>one</strong>.</li>
+<li>We have run a series of taste tests to help us choose the cookie. For each taste test <span class="math inline">\(i\)</span>:
+<ul>
+<li>We bake 1 of the <span class="math inline">\(K\)</span> candidate recipes. A friend tastes the cookie and gives thumbs-up or thumbs-down. <span class="math display">\[
+\begin{aligned}
+&amp;x_i \in \mathcal X \triangleq \{1, \ldots, K\} \gets \text{which recipe we bake in taste test } i
+\\
+&amp;y_i \in \{0, 1\} \gets \text{result of the taste test } i \text{ (thumbs down/thumbs up)}
+\end{aligned}
+\]</span></li>
+</ul></li>
+<li><span class="math inline">\(\mathcal X\)</span> is the set of candidate recipes. Each recipe <span class="math inline">\(x \in \mathcal X\)</span> has an unknown thumbs-up rate <span class="math display">\[f(x) \triangleq \theta_x \in [0, 1] \gets \text{thumbs-up rate for recipe } x\]</span></li>
+<li>From <span class="math inline">\(N\)</span> pilot taste tests, we have initial data <span class="math inline">\(\mathcal D_0\)</span>: <span class="math display">\[ \mathcal D_0 \triangleq \bigl\{ (\underbrace{x_{-N+1}}_\text{which recipe}, \underbrace{y_{-N+1}}_\text{friend's rating}), \ldots, (x_0, y_0) \bigr\} \gets \text{recipe/result pairs} \]</span></li>
+</ul>
+<p>For example, with <span class="math inline">\(K = 3\)</span> recipes and <span class="math inline">\(N = 33\)</span> pilot taste tests:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Recipe <span class="math inline">\(x\)</span></th>
+<th>Tests <span class="math inline">\(n_x\)</span></th>
+<th>Thumbs-ups <span class="math inline">\(s_x\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>20</td>
+<td>13</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>10</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<!-- NOTE: these numbers drive the Lecture 1 figures (COOKIE_PILOT in figures/make_figures.py); change both together. -->
+</section>
+<section id="part-1-bayesian-surrogate-modelling" class="level2">
+<h2 class="anchored" data-anchor-id="part-1-bayesian-surrogate-modelling">Part 1: Bayesian Surrogate Modelling</h2>
+<ul>
+<li>We don’t know <span class="math inline">\(f\)</span>, the thumbs-up rates of the recipes, but we can estimate it from the pilot data <span class="math inline">\(\mathcal D_0\)</span>.</li>
+<li>Since we will base decisions on these estimates, we also need to reason about our <strong>uncertainty</strong>: given the data we actually have, which values of <span class="math inline">\(f\)</span> are plausible?</li>
+<li>A Bayesian model gives us both: a distribution over the unknown <span class="math inline">\(f\)</span>, given the data.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In this running example, we will often drop normalization constants and write densities up to proportionality (<span class="math inline">\(\propto\)</span>). These distributions are only a simple illustrative example; we won’t use them again after this lecture.</p>
+</div>
+</div>
+<section id="the-non-bayesian-way-maximum-likelihood-estimation-mle-and-point-estimates" class="level3">
+<h3 class="anchored" data-anchor-id="the-non-bayesian-way-maximum-likelihood-estimation-mle-and-point-estimates">The Non-Bayesian Way: Maximum Likelihood Estimation (MLE) and Point Estimates</h3>
+<ul>
+<li><strong>Likelihood:</strong> for each <span class="math inline">\(i \in \{-N+1, \ldots, 0\}\)</span>: <span class="math display">\[
+\begin{gathered}
+y_i \mid \theta_{x_i} \overset{\mathrm{ind.}}{\sim} \mathrm{Bernoulli}(\theta_{x_i})
+\\
+p(y_i \mid \theta_{x_i}) = \theta_{x_i}^{y_i} \, (1 - \theta_{x_i})^{1 - y_i}
+\end{gathered}
+\]</span></li>
+<li><strong>Joint likelihood:</strong> by independence, <span class="math display">\[
+\begin{gathered}
+\begin{aligned}
+p(y_{-N+1}, \ldots, y_0 \mid \theta_x) &amp;\propto \prod_{i \,:\, x_i = x} \theta_x^{y_i} \, (1 - \theta_x)^{1 - y_i}
+\\
+&amp;= \theta_x^{s_x} \, (1 - \theta_x)^{n_x - s_x}
+\end{aligned}
+\\
+\\
+s_x \gets \text{num. thumbs-ups for recipe } x
+\\
+n_x \gets \text{num. tests for recipe } x
+\end{gathered}
+\]</span>
+<ul>
+<li>Only the taste tests of recipe <span class="math inline">\(x\)</span> depend on <span class="math inline">\(\theta_x\)</span>.</li>
+<li>Up to a constant, this is a <strong>binomial</strong> likelihood: <span class="math inline">\(s_x \mid \theta_x \sim \mathrm{Binomial}(n_x, \theta_x)\)</span>.</li>
+</ul></li>
+<li><strong>Point estimate (MLE):</strong> choose the <span class="math inline">\(\theta_x\)</span> that maximizes the (log) likelihood: <span class="math display">\[
+\begin{aligned}
+\hat\theta_x &amp;= \arg\max_{\theta_x} \; \bigl[ s_x \log \theta_x + (n_x - s_x) \log (1 - \theta_x) \bigr]
+\\
+&amp;= \frac{s_x}{n_x}
+\end{aligned}
+\]</span>
+<ul>
+<li>I.e. the fraction of thumbs-ups for recipe <span class="math inline">\(x\)</span>.</li>
+<li>A point estimate says nothing about our <strong>uncertainty</strong>: <span class="math inline">\(\hat\theta_x = 1\)</span> after 1/1 thumbs-ups and after 100/100, but we should be far more willing to bet on the recipe that went 100/100.</li>
+</ul></li>
+</ul>
+</section>
+<section id="the-bayesian-way-prior-posterior-predictive" class="level3">
+<h3 class="anchored" data-anchor-id="the-bayesian-way-prior-posterior-predictive">The Bayesian Way: Prior, Posterior, Predictive</h3>
+<div class="callout callout-style-default callout-important callout-titled" title="Distributions over Parameters">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Distributions over Parameters
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Unlike in the point estimate case, where we treat unknowns as hidden but fixed quantities, in the Bayesian case we treat unknowns as <strong>random variables</strong>.</li>
+<li>Our uncertainty is about the unknown <span class="math inline">\(f\)</span>, <strong>given the data we actually observed</strong>, which is exactly what we need to make decisions.</li>
+<li>The choice of prior is <em>subjective</em>, reflecting our beliefs about <span class="math inline">\(f\)</span> before seeing any data.</li>
+</ul>
+</div>
+</div>
+<ul>
+<li><p><strong>Prior:</strong> for each recipe <span class="math inline">\(x \in \mathcal X\)</span>, and for some <span class="math inline">\(a, b &gt; 0\)</span>, <span class="math display">\[
+\theta_x \overset{\mathrm{i.i.d.}}{\sim} \mathrm{Beta}(a, b), \qquad p(\theta_x) \propto \theta_x^{a - 1} (1 - \theta_x)^{b - 1}
+\]</span> The Beta is a distribution over <span class="math inline">\([0, 1]\)</span>. Viewed as a function of <span class="math inline">\(\theta_x\)</span>, its density has the same form as the binomial likelihood.</p></li>
+<li><p><strong>Posterior:</strong> We obtain the density via <strong>Bayes’ rule</strong>. <span class="math display">\[
+  p(\theta_x \mid \mathcal D_0) = p(\theta_x \mid y_{-N+1}, \ldots, y_0) = \frac{ p(y_{-N+1}, \ldots, y_0 \mid \theta_x) p(\theta_x) }{ \int p(y_{-N+1}, \ldots, y_0 \mid \theta_x) p(\theta_x) \mathrm{d}\theta_x}
+  \]</span> Cranking through the math, <span class="math inline">\(p(\theta_x \mid \mathcal D_0)\)</span> also happens to be the density of a Beta distribution: <span class="math display">\[
+  \theta_x \mid \mathcal D_0 \sim \mathrm{Beta}(a + s_x, \; b + n_x - s_x)
+  \]</span></p></li>
+<li><p><strong>Posterior predictive:</strong> to predict the outcome <span class="math inline">\(y\)</span> of a <em>future</em> taste test of recipe <span class="math inline">\(x\)</span>, average the likelihood over the posterior (<strong>marginalization</strong>): <span class="math display">\[
+p(y \mid x, \mathcal D_0) = \int p(y \mid \theta_x) \, p(\theta_x \mid \mathcal D_0) \, \mathrm{d}\theta_x
+\]</span> We won’t need its exact form; we will need the idea next lecture to reason about future taste tests we haven’t run yet.</p></li>
+</ul>
+</section>
+<section id="surrogate-models" class="level3">
+<h3 class="anchored" data-anchor-id="surrogate-models">Surrogate Models</h3>
+<ul>
+<li><p><strong>Surrogate model:</strong> a probabilistic belief about the unknown function <span class="math inline">\(f\)</span>, given the data: <span class="math inline">\(p(f \mid \mathcal D_0)\)</span>.</p>
+<ul>
+<li>Here, <span class="math inline">\(f(x) = \theta_x\)</span>, so <span class="math inline">\(f(x) \mid \mathcal D_0 \sim \mathrm{Beta}(a + s_x, \; b + n_x - s_x)\)</span>, independently for each recipe.</li>
+<li>We represent our uncertainty about <span class="math inline">\(f\)</span> <strong>probabilistically</strong>, and we update this uncertainty as we gather more data.</li>
+</ul></li>
+<li><p><strong>Posterior mean:</strong> our <em>best guess</em> of each thumbs-up rate, <span class="math display">\[
+\mu_{\mathcal D_0}(x) \triangleq \mathbb E[f(x) \mid \mathcal D_0] = \mathbb E[\theta_x \mid \mathcal D_0] = \frac{a + s_x}{a + b + n_x}
+\]</span></p>
+<div class="callout callout-style-default callout-note callout-titled" title="Interpretation: The Prior as Pseudo-Observations">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Interpretation: The Prior as Pseudo-Observations
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Compare with the MLE <span class="math inline">\(\hat\theta_x = s_x / n_x\)</span>: <span class="math display">\[
+\mathbb E[\theta_x \mid \mathcal D_0] = \frac{s_x + a}{n_x + a + b} = \underbrace{\tfrac{n_x}{n_x + a + b}}_{\text{weight on data}} \, \hat\theta_x + \underbrace{\tfrac{a + b}{n_x + a + b}}_{\text{weight on prior}} \, \tfrac{a}{a + b}
+\]</span></p>
+<ul>
+<li>The prior acts like <span class="math inline">\(a\)</span> extra thumbs-ups and <span class="math inline">\(b\)</span> extra thumbs-downs added to the real data.</li>
+<li><strong>Lots of data</strong> (<span class="math inline">\(n_x \gg a + b\)</span>): the pseudo-observations wash out, and we recover the MLE.</li>
+<li><strong>Little data:</strong> the prior contributes a lot, pulling the estimate toward the prior mean <span class="math inline">\(a / (a + b)\)</span>.</li>
+</ul>
+</div>
+</div>
+</div></li>
+<li><p><strong>Posterior variance:</strong> a common measure of <em>uncertainty</em> for our thumbs-up rate. With <span class="math inline">\(a_x \triangleq a + s_x\)</span> and <span class="math inline">\(b_x \triangleq b + n_x - s_x\)</span>, <span class="math display">\[
+\sigma^2_{\mathcal D_0}(x) \triangleq \mathrm{Var}[f(x) \mid \mathcal D_0] = \frac{a_x \, b_x}{(a_x + b_x)^2 \, (a_x + b_x + 1)} = \mathcal O(1 / n_x)
+\]</span></p>
+<ul>
+<li>Recipes we have tested often have small variance; rarely-tested recipes have large variance.</li>
+<li>This uncertainty is what makes BO work: it tells us where we might be wrong, and so where it might be worth testing again (Part 2).</li>
+</ul></li>
+</ul>
+<p>With <span class="math inline">\(a = b = 1\)</span>, the surrogate for the pilot data is shown below: posterior mean (dot) <span class="math inline">\(\pm\)</span> 2 posterior standard deviations (bars).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/lecture01_cookie_posterior.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Error-bar plot of the posterior for three recipes. Recipe 1 (13 of 20 thumbs-up): mean 0.64 with a short bar. Recipe 2 (2 of 3): mean 0.6 with a long bar from 0.2 to 1. Recipe 3 (3 of 10): mean 0.33 with a medium bar." width="330"></p>
+</figure>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="(Optional) Why Can't We Use Frequentist Confidence Intervals?">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>(Optional) Why Can’t We Use Frequentist Confidence Intervals?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The bars above are (approximately) Bayesian credible intervals. They look like confidence intervals, but they answer a different question.</p>
+<ul>
+<li><strong>Confidence interval:</strong> <span class="math inline">\(\theta_x\)</span> is fixed; the <em>data</em> are random. A 95% confidence interval is a statement about the procedure: over many hypothetical datasets we <em>could</em> have collected, 95% of the resulting intervals would contain <span class="math inline">\(\theta_x\)</span>. It says nothing about how plausible each value of <span class="math inline">\(\theta_x\)</span> is given the one dataset we have.</li>
+<li><strong>Bayesian (credible) interval:</strong> the data are fixed (we observed them); <span class="math inline">\(\theta_x\)</span> is uncertain. <span class="math inline">\(\Pr(\theta_x \in [\ell, r] \mid \mathcal D_0) = 0.95\)</span> is a statement about the unknown, given <strong>our</strong> data.</li>
+<li><strong>For decisions, we need the latter.</strong> To decide which recipe to launch or test <em>given the data we have</em>, we average over the plausible values of <span class="math inline">\(f\)</span> (e.g.&nbsp;<span class="math inline">\(\mathbb E[f(x) \mid \mathcal D_0]\)</span>, or the chance that recipe 2 beats recipe 1). A confidence interval gives us no distribution over <span class="math inline">\(f\)</span> to average over.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="part-2-sequential-decisions-and-the-bo-loop" class="level2">
+<h2 class="anchored" data-anchor-id="part-2-sequential-decisions-and-the-bo-loop">Part 2: Sequential Decisions and the BO Loop</h2>
+<p>Now suppose we get <span class="math inline">\(T\)</span> more taste tests before we have to launch. Which recipes should we test?</p>
+<section id="the-bayesian-optimization-bo-loop" class="level3">
+<h3 class="anchored" data-anchor-id="the-bayesian-optimization-bo-loop">The Bayesian Optimization (BO) Loop</h3>
+<div class="callout callout-style-default callout-note callout-titled" title="BO for Cookies">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>BO for Cookies
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Given</strong> pilot data <span class="math inline">\(\mathcal D_0\)</span>.<br> <strong>For</strong> <span class="math inline">\(i = 0, \ldots, T - 1\)</span>:</p>
+<ol type="1">
+<li><span class="math inline">\(x_{i+1} \gets \mathrm{policy}(f \mid \mathcal D_i)\)</span>
+<ul>
+<li><strong>Decide</strong> which recipe to test next, using our surrogate <span class="math inline">\(f \mid \mathcal D_i\)</span>.</li>
+<li>Every policy in this course maximizes an <strong>acquisition function</strong> <span class="math inline">\(\alpha(x; \mathcal D_i)\)</span>, which scores how useful it would be to taste-test each recipe <span class="math inline">\(x\)</span>: <span class="math display">\[
+\mathrm{policy}(f \mid \mathcal D_i) = \arg\max_{x \in \mathcal X} \alpha(x; \mathcal D_i)
+\]</span></li>
+<li><span class="math inline">\(\alpha(x; \mathcal D_i)\)</span> is shorthand: it depends on the data only through the surrogate <span class="math inline">\(f \mid \mathcal D_i\)</span> (e.g.&nbsp;its mean <span class="math inline">\(\mu_{\mathcal D_i}(x)\)</span> and std. <span class="math inline">\(\sigma_{\mathcal D_i}(x)\)</span>).</li>
+</ul></li>
+<li><span class="math inline">\(y_{i+1} \gets \text{taste\_test}(x_{i+1})\)</span>
+<ul>
+<li><strong>Observe</strong> the result.</li>
+</ul></li>
+<li><span class="math inline">\(\mathcal D_{i+1} \gets \mathcal D_i \cup \{(x_{i+1}, y_{i+1})\}\)</span><br> <span class="math inline">\(p(f \mid \mathcal D_{i+1}) \propto p\bigl(y_{i+1} \mid f(x_{i+1})\bigr) \, p(f \mid \mathcal D_i)\)</span>
+<ul>
+<li><strong>Update</strong> the data and the surrogate: Bayes’ rule, with the old posterior as the new prior.</li>
+<li>For cookies, only <span class="math inline">\(s_x\)</span> and <span class="math inline">\(n_x\)</span> of the tested recipe change, so only its Beta posterior changes.</li>
+</ul></li>
+</ol>
+<p><strong>Launch</strong> the recipe with the highest posterior mean <span class="math inline">\(\mu_{\mathcal D_T}(x)\)</span>. (Why this choice? Next lecture.)</p>
+</div>
+</div>
+<p>The only missing piece is the policy/acquisition function. What should it be?</p>
+</section>
+<section id="a-greedy-policy" class="level3">
+<h3 class="anchored" data-anchor-id="a-greedy-policy">A Greedy Policy</h3>
+<p>A natural first try: test the current favourite. <span class="math display">\[
+\begin{gathered}
+\alpha_{\mathrm{greedy}}(x; \mathcal D_i) = \mu_{\mathcal D_i}(x)
+\\
+\mathrm{policy}_\mathrm{greedy}(f \mid \mathcal D_i) = \arg\max_{x \in \mathcal X} \; \mu_{\mathcal D_i}(x)
+\end{gathered}
+\]</span></p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Exercise: Is Greedy a Good Policy?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise: Is Greedy a Good Policy?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Should we taste-test the recipe with the largest posterior mean for each of the <span class="math inline">\(T\)</span> taste tests?</p>
+<details>
+<summary>
+Answer
+</summary>
+<ul>
+<li>Testing the current favourite only helps us <strong>exploit</strong> what we already know.</li>
+<li>But a test also has value if it helps us <strong>explore</strong>: learning about an uncertain recipe may change which one we launch.</li>
+<li>Greedy ignores the uncertainty <span class="math inline">\(\sigma_{\mathcal D_i}(x)\)</span> entirely. A rarely-tested recipe with an unlucky first test may never be tested again.</li>
+</ul>
+</details>
+</div>
+</div>
+</section>
+<section id="exploration-vs.-exploitation" class="level3">
+<h3 class="anchored" data-anchor-id="exploration-vs.-exploitation">Exploration vs.&nbsp;Exploitation</h3>
+<ul>
+<li><strong>Exploitation:</strong> test recipes with a high posterior mean, to refine what we know about the current favourites.</li>
+<li><strong>Exploration:</strong> test recipes with a high posterior variance, which might turn out to be a “dark horse” recipe.</li>
+<li>With a finite budget, we must balance the two:
+<ul>
+<li>Too much exploitation: we may never discover that a rarely-tested recipe is the best one.</li>
+<li>Too much exploration: we waste tests on recipes that are clearly bad.</li>
+</ul></li>
+</ul>
+</section>
+<section id="upper-confidence-bound-ucb" class="level3">
+<h3 class="anchored" data-anchor-id="upper-confidence-bound-ucb">Upper Confidence Bound (UCB)</h3>
+<p>Add an exploration bonus to the greedy policy: <span class="math display">\[
+\alpha_{\mathrm{UCB}}(x; \mathcal D_i) = \underbrace{\mu_{\mathcal D_i}(x)}_{\text{exploit}} + \beta \, \underbrace{\sigma_{\mathcal D_i}(x)}_{\text{explore}}, \qquad \beta \geq 0
+\]</span> <span class="math display">\[
+\mathrm{policy}_\mathrm{UCB}(f \mid \mathcal D_i) = \arg\max_{x \in \mathcal X} \; \mu_{\mathcal D_i}(x) + \beta \, \sigma_{\mathcal D_i}(x)
+\]</span></p>
+<ul>
+<li>The uncertainty from our surrogate model is exactly what drives exploration.</li>
+<li><span class="math inline">\(\beta\)</span> is a knob for the exploration/exploitation trade-off. <span class="math inline">\(\beta = 0\)</span> recovers greedy.</li>
+<li><strong>Optimism in the face of uncertainty:</strong> score each recipe by a plausible <em>best case</em> (the top of its credible interval).
+<ul>
+<li>If an uncertain recipe is actually good, testing it lets us find out.</li>
+<li>If it is actually bad, testing it shrinks its credible interval, and UCB won’t select it in future rounds.</li>
+</ul></li>
+<li>UCB is a hand-designed heuristic. Can we instead <strong>derive</strong> a policy from what we actually care about, launching a good recipe? (Next lecture.)</li>
+</ul>
+<p>With the pilot data and <span class="math inline">\(\beta = 2\)</span>, greedy tests the favourite (recipe 1), while UCB tests the uncertain recipe 2:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/lecture01_cookie_ucb.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="The pilot-data error-bar plot with two dashed horizontal lines. The lower line, at recipe 1's posterior mean (0.64), is labelled 'greedy: max mu, recipe 1'. The upper line, at the top of recipe 2's bar (1.0), is labelled 'UCB: max mu + 2 sigma, recipe 2'." width="560"></p>
+</figure>
+</div>
+<!-- TODO: greedy vs. UCB on the running example in a simulation notebook: greedy gets stuck on an early favourite; UCB finds the dark horse. -->
+</section>
+</section>
+<section id="part-3-from-recipes-to-continuous-inputs" class="level2">
+<h2 class="anchored" data-anchor-id="part-3-from-recipes-to-continuous-inputs">Part 3: From Recipes to Continuous Inputs</h2>
+<p>What if a “recipe” is a set of continuous quantities, e.g.&nbsp;the amounts of sugar, butter and flour, and the baking time? Then each recipe is a vector <span class="math inline">\(\boldsymbol x \in \mathcal X \subset \mathbb R^D\)</span> (here <span class="math inline">\(D = 4\)</span>), and <span class="math inline">\(f(\boldsymbol x)\)</span> is a real-valued taste score.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Notation">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Notation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>From now on, we write inputs in bold, <span class="math inline">\(\boldsymbol x\)</span>, since they are usually vectors. The discrete recipes <span class="math inline">\(\mathcal X = \{1, \ldots, K\}\)</span> are a special case.</p>
+</div>
+</div>
+<section id="what-breaks" class="level3">
+<h3 class="anchored" data-anchor-id="what-breaks">What Breaks?</h3>
+<ul>
+<li><strong>Infinitely many recipes:</strong> we can’t test each one even once.</li>
+<li><strong>Independent prior:</strong> our surrogate treats each recipe independently a priori, so testing a recipe with 10 g of sugar tells us nothing about the same recipe with 11 g. Untested inputs stay stuck at the prior.</li>
+</ul>
+<p><strong>Fix:</strong></p>
+<ul>
+<li>Assume that <strong>nearby inputs are similar</strong>. If we know <span class="math inline">\(f(\boldsymbol x)\)</span>, we know a lot about <span class="math inline">\(f(\boldsymbol x')\)</span> for any <span class="math inline">\(\boldsymbol x'\)</span> close to <span class="math inline">\(\boldsymbol x\)</span> (e.g.&nbsp;the same recipe with 1 g more sugar).</li>
+<li>The values of <span class="math inline">\(f\)</span> at different inputs are <strong>dependent a priori</strong>, with <span class="math display">\[\boldsymbol x \approx \boldsymbol x' \Rightarrow f(\boldsymbol x) \approx f(\boldsymbol x')\]</span></li>
+</ul>
+</section>
+<section id="gaussian-process-surrogate-models-as-a-black-box-for-now" class="level3">
+<h3 class="anchored" data-anchor-id="gaussian-process-surrogate-models-as-a-black-box-for-now">Gaussian Process Surrogate Models (as a Black Box, For Now)</h3>
+<ul>
+<li>A <strong>Gaussian process (GP)</strong> is a surrogate model over a continuous <span class="math inline">\(\mathcal X\)</span> that encodes “nearby inputs are similar”.</li>
+<li>For now we treat it as a black box with the <strong>same interface</strong> as our cookie surrogate: for every <span class="math inline">\(\boldsymbol x \in \mathcal X\)</span>, it gives:
+<ul>
+<li>a posterior <span class="math inline">\(f(\boldsymbol x) \mid \mathcal D\)</span>, with</li>
+<li>mean <span class="math inline">\(\mu_{\mathcal D}(\boldsymbol x)\)</span> and</li>
+<li>standard deviation <span class="math inline">\(\sigma_{\mathcal D}(\boldsymbol x)\)</span>.</li>
+</ul></li>
+<li>(We will give GPs a full mathematical treatment in Lectures 4–5.)</li>
+</ul>
+<p>The right panel below is a <strong>sausage plot</strong>: the posterior mean, with a shaded band of <span class="math inline">\(\pm 2\)</span> posterior standard deviations around it. It varies only the amount of sugar (<span class="math inline">\(D = 1\)</span>), holding the other ingredients fixed.</p>
+<p><img src="figures/lecture01_sausage.svg" class="img-fluid quarto-figure quarto-figure-center" alt="Two panels. Left: the cookie error-bar plot, one independent error bar per recipe. Right: a GP posterior over sugar amount from 0 to 100 g: dashed vertical lines at five tested sugar amounts, a smooth posterior mean curve, and a shaded band of plus or minus two standard deviations that narrows (but does not collapse) near the tested amounts and widens between and away from them. A legend labels the posterior mean, the 95% credible interval, and the tested recipes." width="770"> <!-- NOTE: the 2023 intro deck (lecture01_intro.key) has GP lead-in slides that may cover this; cut them from the Lecture 0 deck so the sausage plot isn't shown twice on Day 1. --></p>
+<div class="callout callout-style-default callout-note callout-titled" title="Demo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Demo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/gp_demo.ipynb"><code>gp_demo.ipynb</code></a>: click to add observations, and watch the GP posterior (the sausage) update.</p>
+</div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Discrete recipes</th>
+<th>Continuous ingredients</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Inputs</td>
+<td><span class="math inline">\(x \in \mathcal X = \{1, \ldots, K\}\)</span></td>
+<td><span class="math inline">\(\boldsymbol x \in \mathcal X \subset \mathbb R^D\)</span></td>
+</tr>
+<tr class="even">
+<td>Prior</td>
+<td>Independent across recipes</td>
+<td>Dependent: nearby inputs are similar</td>
+</tr>
+<tr class="odd">
+<td>Testing an input shrinks uncertainty at…</td>
+<td>That recipe only</td>
+<td>That input <strong>and</strong> nearby inputs</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="ucb-on-a-continuous-domain" class="level3">
+<h3 class="anchored" data-anchor-id="ucb-on-a-continuous-domain">UCB on a Continuous Domain</h3>
+<p>The policy doesn’t change when we move to continuous inputs, or if we change our observation model: <span class="math display">\[
+\mathrm{policy}_\mathrm{UCB}(f \mid \mathcal D_i) = \arg\max_{\boldsymbol x \in \mathcal X} \; \mu_{\mathcal D_i}(\boldsymbol x) + \beta \, \sigma_{\mathcal D_i}(\boldsymbol x)
+\]</span></p>
+<ul>
+<li>Pick the highest point on the top edge of the sausage.</li>
+<li>The <span class="math inline">\(\arg\max\)</span> is now a continuous optimization problem (Lecture 6).</li>
+<li>The rest of the BO loop is unchanged: decide → observe → update, now with continuous <span class="math inline">\(\boldsymbol x \in \mathcal X\)</span>.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Demo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Demo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_ucb_demo.ipynb"><code>1d_bo_ucb_demo.ipynb</code></a>: UCB on a 1D GP surrogate, for small and large <span class="math inline">\(\beta\)</span>.</p>
+</div>
+</div>
+</section>
+<section id="where-were-headed" class="level3">
+<h3 class="anchored" data-anchor-id="where-were-headed">Where We’re Headed</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Lecture</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2</td>
+<td>Where do policies come from? (Bayesian decision theory)</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>Which acquisition functions are used in practice?</td>
+</tr>
+<tr class="odd">
+<td>4–5</td>
+<td>How do GPs work, and how do we choose their kernels?</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>How do we compute and optimize acquisition functions?</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>How quickly does BO find the optimum?</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<ol type="1">
+<li>A <strong>Bayesian surrogate model</strong> <span class="math inline">\(p(f \mid \mathcal D)\)</span> is a probabilistic belief about the unknown <span class="math inline">\(f\)</span>, given the data. Unlike a point estimate, it quantifies uncertainty: the posterior mean <span class="math inline">\(\mu_{\mathcal D}(x)\)</span> is our best guess, and the posterior standard deviation <span class="math inline">\(\sigma_{\mathcal D}(x)\)</span> tells us where we might be wrong.</li>
+<li>The <strong>BO loop</strong> repeats decide → observe → update. The policy maximizes an <strong>acquisition function</strong> <span class="math inline">\(\alpha(x; \mathcal D_i)\)</span> computed from the surrogate; the update is Bayes’ rule, with the old posterior as the new prior.</li>
+<li><strong>Greedy</strong> (<span class="math inline">\(\alpha = \mu\)</span>) only exploits. <strong>UCB</strong> (<span class="math inline">\(\alpha = \mu + \beta \sigma\)</span>) adds an exploration bonus driven by posterior uncertainty, with a hand-tuned <span class="math inline">\(\beta\)</span>.</li>
+<li>On a continuous <span class="math inline">\(\mathcal X\)</span>, the surrogate must share information across nearby inputs: a <strong>Gaussian process</strong> (a black box for now; Lectures 4–5). UCB and the rest of the loop are unchanged.</li>
+</ol>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
