@@ -21,10 +21,14 @@ import Stat547U_2025 from './pages/stat547u/stat547u.js';
 import Stat547UIndex_2025 from './pages/stat547u/stat547u_index.js';
 import Stat547UFinal_2025 from './pages/stat547u/stat547u_final.js';
 import Stat547USyllabus_2025 from './pages/stat547u/stat547u_syllabus.js';
-import Stat520P_2023 from './pages/stat520p/stat520p.js';
-import Stat520PIndex_2023 from './pages/stat520p/stat520p_index.js';
-import Stat520PPapers_2023 from './pages/stat520p/stat520p_papers.js';
-import Stat520PSyllabus_2023 from './pages/stat520p/stat520p_syllabus.js';
+import Stat520P from './pages/stat520p/stat520p.js';
+import Stat520PIndex from './pages/stat520p/stat520p_index.js';
+import Stat520PPapers from './pages/stat520p/stat520p_papers.js';
+import Stat520PSyllabus from './pages/stat520p/stat520p_syllabus.js';
+import Stat520P_2023 from './pages/stat520p2023/stat520p.js';
+import Stat520PIndex_2023 from './pages/stat520p2023/stat520p_index.js';
+import Stat520PPapers_2023 from './pages/stat520p2023/stat520p_papers.js';
+import Stat520PSyllabus_2023 from './pages/stat520p2023/stat520p_syllabus.js';
 import Stat548 from './pages/stat548.js';
 
 // Assets
@@ -118,12 +122,27 @@ class App extends React.Component {
               {
                 path: "stat520p",
                 // eslint-disable-next-line
+                element: <Stat520P />,
+                children: [
+                  // eslint-disable-next-line
+                  { index: true, element: <Stat520PIndex /> },
+                  // eslint-disable-next-line
+                  { path: "index.html", element: <Navigate to="/teaching/stat520p/" /> },
+                  // eslint-disable-next-line
+                  { path: "syllabus.html", element: <Stat520PSyllabus /> },
+                  // eslint-disable-next-line
+                  { path: "papers.html", element: <Stat520PPapers /> },
+                ],
+              },
+              {
+                path: "stat520p2023",
+                // eslint-disable-next-line
                 element: <Stat520P_2023 />,
                 children: [
                   // eslint-disable-next-line
                   { index: true, element: <Stat520PIndex_2023 /> },
                   // eslint-disable-next-line
-                  { path: "index.html", element: <Navigate to="/teaching/stat520p/" /> },
+                  { path: "index.html", element: <Navigate to="/teaching/stat520p2023/" /> },
                   // eslint-disable-next-line
                   { path: "syllabus.html", element: <Stat520PSyllabus_2023 /> },
                   // eslint-disable-next-line
@@ -171,7 +190,7 @@ class App extends React.Component {
                     <DropdownItem href="https://github.com/UBC-DSCI/dsci-100-student">(2026) DSCI 100 (Introduction to Data Science)</DropdownItem>
                     <DropdownItem href="https://ubc-stat.github.io/stat-406/">(2025,2024) STAT 406 (Methods for Statistical Learning)</DropdownItem>
                     <DropdownItem href="/teaching/stat547u/">(2025) STAT 547U (Topics in Deep Learning Theory)</DropdownItem>
-                    <DropdownItem href="/teaching/stat520p/">(2023) STAT 520P (Bayesian Optimization)</DropdownItem>
+                    <DropdownItem href="/teaching/stat520p2023/">(2023) STAT 520P (Bayesian Optimization)</DropdownItem>
                     <DropdownItem href="/teaching/stat548/">STAT 548 (PhD Qualifying Course)</DropdownItem>
                   </DropdownMenu>
                 </UncontrolledDropdown>
