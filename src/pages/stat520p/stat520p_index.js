@@ -2,14 +2,12 @@ import React from 'react';
 import { Table } from 'reactstrap';
 import { Link, SmallH2, Section } from '../../components/utils.js';
 
-import pset01Instructions from './pset01/stat520p_pset1.pdf';
-import pset01Template from './pset01/stat520p_pset1.tex';
 
-
-// Static files in public/teaching/stat520p/. The lecture notes are rendered from the course repo's Quarto sources
-// (publish_notes.py there); react-snapshot must not crawl them (see "exclude" in package.json).
+// Static files in public/teaching/stat520p/, built and copied by publish_notes.py in the course repo.
+// react-snapshot must not crawl the lecture notes (see "exclude" in package.json).
 const notesUrl = "/teaching/stat520p/notes/";
 export const mvnCheatSheetUrl = "/teaching/stat520p/handouts/mvn_cheat_sheet.pdf";
+const psetsUrl = "/teaching/stat520p/psets/";
 const demosUrl = "https://github.com/gpleiss/gp_bo_demos/blob/main/";
 
 
@@ -96,10 +94,10 @@ class Stat520PIndex extends React.Component {
                   <ResourceButton href={ demosUrl + "1d_bo_ts_demo.ipynb" }>Demo: Thompson sampling</ResourceButton>
                 </td>
                 <td>
-                  <Link href={ pset01Instructions }>Diagnostic problem set</Link>{ " " }
+                  <Link href={ psetsUrl + "stat520p_pset01.pdf" }>Diagnostic problem set</Link>{ " " }
                   (
-                    <Link href={ pset01Template }>TeX template</Link> and{ " " }
-                    <Link href="../../math_commands.tex">math_commands.tex</Link> macros file)
+                    <Link href={ psetsUrl + "stat520p_pset01.tex" }>TeX template</Link> and{ " " }
+                    <Link href={ psetsUrl + "math_commands.tex" }>math_commands.tex</Link> macros file)
                 </td>
               </tr>
 
