@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Geoff Pleiss">
-<meta name="dcterms.date" content="2026-12-28">
+<meta name="dcterms.date" content="2026-12-29">
 
 <title>Lecture 1: Bayesian Surrogate Models and the BO Loop</title>
 <style>
@@ -127,7 +127,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 28, 2026</p>
+      <p class="date">December 29, 2026</p>
     </div>
   </div>
   
@@ -470,7 +470,19 @@ Answer
 <p><img src="figures/lecture01_cookie_ucb.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="The pilot-data error-bar plot with two dashed horizontal lines. The lower line, at recipe 1's posterior mean (0.64), is labelled 'greedy: max mu, recipe 1'. The upper line, at the top of recipe 2's bar (1.0), is labelled 'UCB: max mu + 2 sigma, recipe 2'." width="560"></p>
 </figure>
 </div>
-<!-- TODO: greedy vs. UCB on the running example in a simulation notebook: greedy gets stuck on an early favourite; UCB finds the dark horse. -->
+<div class="callout callout-style-default callout-note callout-titled" title="Demo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Demo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/discrete_greedy_vs_ucb_demo.ipynb"><code>discrete_greedy_vs_ucb_demo.ipynb</code></a>: greedy (<span class="math inline">\(\beta = 0\)</span>) vs.&nbsp;UCB on the pilot data. Greedy often keeps testing its early favourite (recipe 1), while UCB finds the dark horse (recipe 2).</p>
+</div>
+</div>
 </section>
 </section>
 <section id="part-3-from-recipes-to-continuous-inputs" class="level2">

@@ -70,6 +70,9 @@ class Stat520PIndex extends React.Component {
                 <td>{ textbook } Ch. 1</td>
                 <td>
                   <NotesButton lecture="lecture_01_surrogates_and_bo_loop" />
+                  <ResourceButton href={ demosUrl + "discrete_greedy_vs_ucb_demo.ipynb" }>Demo: greedy vs. UCB</ResourceButton>
+                  <ResourceButton href={ demosUrl + "gp_demo.ipynb" }>Demo: GPs</ResourceButton>
+                  <ResourceButton href={ demosUrl + "1d_bo_ucb_demo.ipynb" }>Demo: UCB</ResourceButton>
                 </td>
                 <td></td>
               </tr>
@@ -90,7 +93,7 @@ class Stat520PIndex extends React.Component {
                 <td>{ textbook } Ch. 6-7</td>
                 <td>
                   <NotesButton lecture="lecture_03_acquisition_functions" />
-                  <ResourceButton href={ demosUrl + "1d_bo_demo.ipynb" }>Demo: acquisition functions</ResourceButton>
+                  <ResourceButton href={ demosUrl + "1d_bo_ei_kg_demo.ipynb" }>Demo: EI and KG</ResourceButton>
                   <ResourceButton href={ demosUrl + "1d_bo_ts_demo.ipynb" }>Demo: Thompson sampling</ResourceButton>
                 </td>
                 <td>

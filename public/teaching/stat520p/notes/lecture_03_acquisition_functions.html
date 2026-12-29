@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Geoff Pleiss">
-<meta name="dcterms.date" content="2026-12-28">
+<meta name="dcterms.date" content="2026-12-29">
 
 <title>Lecture 3: Acquisition Functions</title>
 <style>
@@ -129,7 +129,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 28, 2026</p>
+      <p class="date">December 29, 2026</p>
     </div>
   </div>
   
@@ -417,7 +417,7 @@ f^*_{\mathcal D} \triangleq u_{\mathrm{SR}}(\mathcal D) = \max_{\boldsymbol x' \
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_demo.ipynb"><code>1d_bo_demo.ipynb</code></a> (EI, with a GP surrogate as a black box). Notice that EI:</p>
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_ei_kg_demo.ipynb"><code>1d_bo_ei_kg_demo.ipynb</code></a> (EI, with a GP surrogate as a black box). Notice that EI:</p>
 <ul>
 <li>vanishes near existing observations, and</li>
 <li>explores less than KG (below).</li>
@@ -458,7 +458,7 @@ f^*_{\mathcal D} \triangleq u_{\mathrm{SR}}(\mathcal D) = \max_{\boldsymbol x' \
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_demo.ipynb"><code>1d_bo_demo.ipynb</code></a> (KG vs.&nbsp;EI).</p>
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_ei_kg_demo.ipynb"><code>1d_bo_ei_kg_demo.ipynb</code></a> (KG vs.&nbsp;EI).</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled" title="Exercise: KG Near Observations">
@@ -642,19 +642,6 @@ I(f; y \mid \boldsymbol x, \mathcal D) = \tfrac12 \log\bigl( 2 \pi e (\sigma^2_{
 </div>
 </div>
 </div>
-<div class="callout callout-style-default callout-note callout-titled" title="Demo">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Demo
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_demo.ipynb"><code>1d_bo_demo.ipynb</code></a> (max-value entropy search vs.&nbsp;EI and KG).</p>
-</div>
-</div>
 <p><strong>Properties of information-gain policies:</strong></p>
 <ul>
 <li>Flexible: change <span class="math inline">\(\omega\)</span> to match the goal, including goals other than optimization.</li>
@@ -777,7 +764,7 @@ I(f; y \mid \boldsymbol x, \mathcal D) = \tfrac12 \log\bigl( 2 \pi e (\sigma^2_{
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_demo.ipynb"><code>1d_bo_demo.ipynb</code></a> and <a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_ts_demo.ipynb"><code>1d_bo_ts_demo.ipynb</code></a>.</p>
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_ei_kg_demo.ipynb"><code>1d_bo_ei_kg_demo.ipynb</code></a> and <a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_ts_demo.ipynb"><code>1d_bo_ts_demo.ipynb</code></a>.</p>
 </div>
 </div>
 <section id="useful-features" class="level3">
