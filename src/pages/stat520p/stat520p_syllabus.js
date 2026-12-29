@@ -200,20 +200,24 @@ class Stat520PSyllabus extends React.Component {
               <thead>
                 <tr>
                   <th>Deliverable</th>
+                  <th>Weight (of the final assessment)</th>
                   <th>Date</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>Project proposal.</td>
+                  <td>20%</td>
                   <td>Thurs, Jan 21 2027.</td>
                 </tr>
                 <tr>
-                  <td>15-minute final presentation.</td>
+                  <td>20-minute final presentation, followed by 20 minutes of questions.</td>
+                  <td>70%</td>
                   <td>After the last class (Thurs, Feb 11 2027). Exact date TBD.</td>
                 </tr>
                 <tr>
                   <td>Code repository and/or written proofs.</td>
+                  <td>10%</td>
                   <td>After the last class (Thurs, Feb 11 2027). Exact date TBD.</td>
                 </tr>
               </tbody>
@@ -234,22 +238,29 @@ class Stat520PSyllabus extends React.Component {
               1-2 students (who choose this final assessment option) will lead the class, giving a 30-60 minute presentation on the selected papers.
               All other students (except those doing final projects) will be responsible for writing a review/reflection on one of the papers
               before the start of each class.
+              You may skip one class's review, in addition to the class that you present.
             </p>
             <Table striped hover id="topics-presentation-deliverables">
               <thead>
                 <tr>
                   <th>Deliverable</th>
+                  <th>Weight (of the final assessment)</th>
                   <th>Date</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>One 30-60 minute presentation on 1-2 current BO papers.</td>
+                  <td>70%</td>
                   <td>One class between Thurs, Jan 28 and Thurs, Feb 11.</td>
                 </tr>
                 <tr>
-                  <td>4 reflections/reviews on current BO papers.</td>
-                  <td>Before every special-topics class that you aren't presenting (Jan 28 to Feb 11).</td>
+                  <td>3 reflections/reviews on current BO papers.</td>
+                  <td>30% (10% each)</td>
+                  <td>
+                    Before the start of the special-topics classes (Jan 28 to Feb 11) that you aren't presenting.
+                    You may skip one of them.
+                  </td>
                 </tr>
               </tbody>
             </Table>
@@ -319,7 +330,8 @@ class Stat520PSyllabus extends React.Component {
             For the students who aren't leading a particular class, you will be responsible for reading the papers before the class starts.
             Furthermore, you will also have to <Link inside href="#topics-presentation-deliverables">
               write a conference/journal-style review
-            </Link> of at least one of the papers presented each class.
+            </Link> of one of the papers presented each class
+            (except the class that you present, and one other class of your choice).
             (Students who choose the research project option will be exempt from writing reviews.)
           </p>
           <p id="part2-topics">
@@ -351,7 +363,11 @@ class Stat520PSyllabus extends React.Component {
               <tr>
                 <td>Class participation</td>
                 <td>10%</td>
-                <td></td>
+                <td>
+                  3% attendance,
+                  3% participation during lectures, and
+                  4% participation during the special-topics classes.
+                </td>
               </tr>
               <tr>
                 <td>
@@ -388,8 +404,8 @@ class Stat520PSyllabus extends React.Component {
                 </td>
                 <td>60%</td>
                 <td>
-                  See description above.
-                  Specific grading breakdown on Canvas.
+                  See description above,
+                  including the weights of each option's deliverables.
                 </td>
               </tr>
             </tbody>
@@ -560,7 +576,7 @@ class Stat520PSyllabus extends React.Component {
           <p>
             In the spirit of transparency that I am asking for, let me disclose my own AI usage:
             the course materials were largely developed in 2023 without the help of AI.
-            In preparing for this course, I used AI tools to convert my handwritten lecture notes into online notes
+            In preparing for this edition of the course, I used AI tools to convert my 2023 handwritten lecture notes into online notes
             (including reorganizing them for this year's lecture order and redrawing the figures),
             to update the demos and coding exercise to the new BoTorch API (and to help design its new parts),
             to draft edits to this website,
