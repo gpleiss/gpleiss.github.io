@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 260" width="380" height="260" font-family="'Times New Roman', Times, serif" font-size="16">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="black"/>
+    </marker>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="black" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <!-- all PSD kernels -->
+  <ellipse cx="190" cy="115" rx="175" ry="100" fill="none" stroke="black" stroke-width="2"/>
+  <text x="190.0" y="196.0" text-anchor="middle" font-size="15">All positive-definite kernels</text>
+  <!-- stationary, containing isotropic -->
+  <ellipse cx="150" cy="105" rx="95" ry="60" fill="none" stroke="black" stroke-width="1.5"/>
+  <text x="150.0" y="150.0" text-anchor="middle" font-size="15">Stationary</text>
+  <ellipse cx="165" cy="92" rx="45" ry="28" fill="none" stroke="black" stroke-width="1.5"/>
+  <text x="165.0" y="97.0" text-anchor="middle" font-size="15">Isotropic</text>
+  <!-- dot-product, overlapping -->
+  <ellipse cx="275" cy="90" rx="70" ry="38" fill="none" stroke="black" stroke-width="1.5"/>
+  <text x="295.0" y="95.0" text-anchor="middle" font-size="15">Dot-product</text>
+  <!-- definition -->
+  <text x="190.0" y="245.0" text-anchor="middle" font-size="15"><tspan font-style="italic">k</tspan>(·,·) positive definite  ⟺  <tspan font-style="italic" font-weight="bold">K</tspan> is PSD for any inputs</text>
+</svg>

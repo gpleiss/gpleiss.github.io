@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 235" width="260" height="235" font-family="'Times New Roman', Times, serif" font-size="16">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="black"/>
+    </marker>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="black" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect x="50.0" y="25.0" width="180.0" height="180.0" fill="none" stroke="black" stroke-width="1.5"/>
+  <text x="42.0" y="39.0" text-anchor="end" font-size="20">𝒳</text>
+  <circle cx="68.0" cy="43.0" r="2.5" fill="black"/>
+  <circle cx="68.0" cy="61.0" r="2.5" fill="black"/>
+  <circle cx="68.0" cy="79.0" r="2.5" fill="black"/>
+  <circle cx="68.0" cy="97.0" r="2.5" fill="black"/>
+  <circle cx="68.0" cy="115.0" r="2.5" fill="black"/>
+  <circle cx="68.0" cy="133.0" r="2.5" fill="black"/>
+  <circle cx="68.0" cy="151.0" r="2.5" fill="black"/>
+  <circle cx="68.0" cy="169.0" r="2.5" fill="black"/>
+  <circle cx="68.0" cy="187.0" r="2.5" fill="black"/>
+  <circle cx="86.0" cy="43.0" r="2.5" fill="black"/>
+  <circle cx="86.0" cy="61.0" r="2.5" fill="black"/>
+  <circle cx="86.0" cy="79.0" r="2.5" fill="black"/>
+  <circle cx="86.0" cy="97.0" r="2.5" fill="black"/>
+  <circle cx="86.0" cy="115.0" r="2.5" fill="black"/>
+  <circle cx="86.0" cy="133.0" r="2.5" fill="black"/>
+  <circle cx="86.0" cy="151.0" r="2.5" fill="black"/>
+  <circle cx="86.0" cy="169.0" r="2.5" fill="black"/>
+  <circle cx="86.0" cy="187.0" r="2.5" fill="black"/>
+  <circle cx="104.0" cy="43.0" r="2.5" fill="black"/>
+  <circle cx="104.0" cy="61.0" r="2.5" fill="black"/>
+  <circle cx="104.0" cy="79.0" r="2.5" fill="black"/>
+  <circle cx="104.0" cy="97.0" r="2.5" fill="black"/>
+  <circle cx="104.0" cy="115.0" r="2.5" fill="black"/>
+  <circle cx="104.0" cy="133.0" r="2.5" fill="black"/>
+  <circle cx="104.0" cy="151.0" r="2.5" fill="black"/>
+  <circle cx="104.0" cy="169.0" r="2.5" fill="black"/>
+  <circle cx="104.0" cy="187.0" r="2.5" fill="black"/>
+  <circle cx="122.0" cy="43.0" r="2.5" fill="black"/>
+  <circle cx="122.0" cy="61.0" r="2.5" fill="black"/>
+  <circle cx="122.0" cy="79.0" r="2.5" fill="black"/>
+  <circle cx="122.0" cy="97.0" r="2.5" fill="black"/>
+  <circle cx="122.0" cy="115.0" r="2.5" fill="black"/>
+  <circle cx="122.0" cy="133.0" r="2.5" fill="black"/>
+  <circle cx="122.0" cy="151.0" r="2.5" fill="black"/>
+  <circle cx="122.0" cy="169.0" r="2.5" fill="black"/>
+  <circle cx="122.0" cy="187.0" r="2.5" fill="black"/>
+  <circle cx="140.0" cy="43.0" r="2.5" fill="black"/>
+  <circle cx="140.0" cy="61.0" r="2.5" fill="black"/>
+  <circle cx="140.0" cy="79.0" r="2.5" fill="black"/>
+  <circle cx="140.0" cy="97.0" r="2.5" fill="black"/>
+  <circle cx="140.0" cy="115.0" r="2.5" fill="black"/>
+  <circle cx="140.0" cy="133.0" r="2.5" fill="black"/>
+  <circle cx="140.0" cy="151.0" r="2.5" fill="black"/>
+  <circle cx="140.0" cy="169.0" r="2.5" fill="black"/>
+  <circle cx="140.0" cy="187.0" r="2.5" fill="black"/>
+  <circle cx="158.0" cy="43.0" r="2.5" fill="black"/>
+  <circle cx="158.0" cy="61.0" r="2.5" fill="black"/>
+  <circle cx="158.0" cy="79.0" r="2.5" fill="black"/>
+  <circle cx="158.0" cy="97.0" r="2.5" fill="black"/>
+  <circle cx="158.0" cy="115.0" r="2.5" fill="black"/>
+  <circle cx="158.0" cy="133.0" r="2.5" fill="black"/>
+  <circle cx="158.0" cy="151.0" r="2.5" fill="black"/>
+  <circle cx="158.0" cy="169.0" r="2.5" fill="black"/>
+  <circle cx="158.0" cy="187.0" r="2.5" fill="black"/>
+  <circle cx="176.0" cy="43.0" r="2.5" fill="black"/>
+  <circle cx="176.0" cy="61.0" r="2.5" fill="black"/>
+  <circle cx="176.0" cy="79.0" r="2.5" fill="black"/>
+  <circle cx="176.0" cy="97.0" r="2.5" fill="black"/>
+  <circle cx="176.0" cy="115.0" r="2.5" fill="black"/>
+  <circle cx="176.0" cy="133.0" r="2.5" fill="black"/>
+  <circle cx="176.0" cy="151.0" r="2.5" fill="black"/>
+  <circle cx="176.0" cy="169.0" r="2.5" fill="black"/>
+  <circle cx="176.0" cy="187.0" r="2.5" fill="black"/>
+  <circle cx="194.0" cy="43.0" r="2.5" fill="black"/>
+  <circle cx="194.0" cy="61.0" r="2.5" fill="black"/>
+  <circle cx="194.0" cy="79.0" r="2.5" fill="black"/>
+  <circle cx="194.0" cy="97.0" r="2.5" fill="black"/>
+  <circle cx="194.0" cy="115.0" r="2.5" fill="black"/>
+  <circle cx="194.0" cy="133.0" r="2.5" fill="black"/>
+  <circle cx="194.0" cy="151.0" r="2.5" fill="black"/>
+  <circle cx="194.0" cy="169.0" r="2.5" fill="black"/>
+  <circle cx="194.0" cy="187.0" r="2.5" fill="black"/>
+  <circle cx="212.0" cy="43.0" r="2.5" fill="black"/>
+  <circle cx="212.0" cy="61.0" r="2.5" fill="black"/>
+  <circle cx="212.0" cy="79.0" r="2.5" fill="black"/>
+  <circle cx="212.0" cy="97.0" r="2.5" fill="black"/>
+  <circle cx="212.0" cy="115.0" r="2.5" fill="black"/>
+  <circle cx="212.0" cy="133.0" r="2.5" fill="black"/>
+  <circle cx="212.0" cy="151.0" r="2.5" fill="black"/>
+  <circle cx="212.0" cy="169.0" r="2.5" fill="black"/>
+  <circle cx="212.0" cy="187.0" r="2.5" fill="black"/>
+  <text x="140.0" y="229.0" text-anchor="middle" font-size="15">evaluate <tspan font-style="italic">α</tspan> at every point</text>
+</svg>

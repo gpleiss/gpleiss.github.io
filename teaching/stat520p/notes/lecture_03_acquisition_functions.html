@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Geoff Pleiss">
+<meta name="dcterms.date" content="2026-12-28">
+
+<title>Lecture 3: Acquisition Functions</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="lecture_03_acquisition_functions_files/libs/clipboard/clipboard.min.js"></script>
+<script src="lecture_03_acquisition_functions_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="lecture_03_acquisition_functions_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="lecture_03_acquisition_functions_files/libs/quarto-html/popper.min.js"></script>
+<script src="lecture_03_acquisition_functions_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="lecture_03_acquisition_functions_files/libs/quarto-html/anchor.min.js"></script>
+<link href="lecture_03_acquisition_functions_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="lecture_03_acquisition_functions_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="lecture_03_acquisition_functions_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="lecture_03_acquisition_functions_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="lecture_03_acquisition_functions_files/libs/bootstrap/bootstrap-8ffd5f67044e5306d9846f29df41dda5.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link active" data-scroll-target="#learning-objectives">Learning Objectives</a></li>
+  <li><a href="#utility-functions-for-optimization" id="toc-utility-functions-for-optimization" class="nav-link" data-scroll-target="#utility-functions-for-optimization">Utility Functions for Optimization</a>
+  <ul class="collapse">
+  <li><a href="#simple-reward" id="toc-simple-reward" class="nav-link" data-scroll-target="#simple-reward">Simple Reward</a></li>
+  <li><a href="#global-reward" id="toc-global-reward" class="nav-link" data-scroll-target="#global-reward">Global Reward</a></li>
+  <li><a href="#information-gain" id="toc-information-gain" class="nav-link" data-scroll-target="#information-gain">Information Gain</a></li>
+  <li><a href="#comparison" id="toc-comparison" class="nav-link" data-scroll-target="#comparison">Comparison</a></li>
+  </ul></li>
+  <li><a href="#from-utilities-to-acquisition-functions" id="toc-from-utilities-to-acquisition-functions" class="nav-link" data-scroll-target="#from-utilities-to-acquisition-functions">From Utilities to Acquisition Functions</a>
+  <ul class="collapse">
+  <li><a href="#simple-reward-expected-improvement" id="toc-simple-reward-expected-improvement" class="nav-link" data-scroll-target="#simple-reward-expected-improvement">Simple Reward → Expected Improvement</a></li>
+  <li><a href="#global-reward-knowledge-gradient" id="toc-global-reward-knowledge-gradient" class="nav-link" data-scroll-target="#global-reward-knowledge-gradient">Global Reward → Knowledge Gradient</a></li>
+  <li><a href="#information-gain-mutual-information" id="toc-information-gain-mutual-information" class="nav-link" data-scroll-target="#information-gain-mutual-information">Information Gain → Mutual Information</a></li>
+  </ul></li>
+  <li><a href="#not-every-acquisition-function-comes-from-a-utility" id="toc-not-every-acquisition-function-comes-from-a-utility" class="nav-link" data-scroll-target="#not-every-acquisition-function-comes-from-a-utility">Not Every Acquisition Function Comes From a Utility</a>
+  <ul class="collapse">
+  <li><a href="#upper-confidence-bound-ucb" id="toc-upper-confidence-bound-ucb" class="nav-link" data-scroll-target="#upper-confidence-bound-ucb">Upper Confidence Bound (UCB)</a></li>
+  <li><a href="#thompson-sampling-ts" id="toc-thompson-sampling-ts" class="nav-link" data-scroll-target="#thompson-sampling-ts">Thompson Sampling (TS)</a></li>
+  </ul></li>
+  <li><a href="#choosing-an-acquisition-function" id="toc-choosing-an-acquisition-function" class="nav-link" data-scroll-target="#choosing-an-acquisition-function">Choosing an Acquisition Function</a>
+  <ul class="collapse">
+  <li><a href="#useful-features" id="toc-useful-features" class="nav-link" data-scroll-target="#useful-features">Useful Features</a></li>
+  <li><a href="#in-practice-start-with-ei" id="toc-in-practice-start-with-ei" class="nav-link" data-scroll-target="#in-practice-start-with-ei">In Practice: Start with EI</a></li>
+  </ul></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Lecture 3: Acquisition Functions</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Geoff Pleiss </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 28, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="learning-objectives" class="level2">
+<h2 class="anchored" data-anchor-id="learning-objectives">Learning Objectives</h2>
+<ol type="1">
+<li>Describe common utility functions for optimization (simple reward, global reward, information gain) and how they differ: the recommendation set, and their dependence on the model.</li>
+<li>Derive expected improvement (EI) and knowledge gradient (KG) from the simple- and global-reward utilities, and explain why recommending unevaluated inputs changes where KG evaluates.</li>
+<li>Express the information-gain acquisition function as a mutual information, and relate choices of the quantity of interest <span class="math inline">\(\omega\)</span> to acquisition functions (entropy search, max-value entropy search, uncertainty sampling).</li>
+<li>Describe policies that don’t come from a utility (UCB and Thompson sampling), including what it means to sample a function from the surrogate.</li>
+<li>Apply these acquisition functions to a discrete example, and explain what changes for continuous inputs.</li>
+<li>Choose an acquisition function for a given problem, and explain why EI is a common default.</li>
+</ol>
+<!-- 2026-12-11: cumulative reward moved to the theory lecture (lecture_07_theory.qmd). Old learning objective, kept in case it comes back:
+3. Show that one-step lookahead on cumulative reward reduces to maximizing the posterior mean, and explain why that policy fails.
+-->
+<p><strong>Reading:</strong> Garnett Ch. 6–7. (Ch. 7 assumes a Gaussian observation model; this lecture does not.)</p>
+</section>
+<section id="utility-functions-for-optimization" class="level2">
+<h2 class="anchored" data-anchor-id="utility-functions-for-optimization">Utility Functions for Optimization</h2>
+<div class="callout callout-style-default callout-note callout-titled" title="The BO Loop">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The BO Loop
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Goal:</strong> <span class="math inline">\(\arg\max_{\boldsymbol x \in \mathcal X} f(\boldsymbol x)\)</span>, using a budget of <span class="math inline">\(T\)</span> evaluations of <span class="math inline">\(f\)</span>.<br> <strong>Given</strong> initial data <span class="math inline">\(\mathcal D_0\)</span>.<br> <strong>For</strong> <span class="math inline">\(i = 0, \ldots, T - 1\)</span>:</p>
+<ol type="1">
+<li><span class="math inline">\(\boldsymbol x_{i+1} \gets \mathrm{policy}(f \mid \mathcal D_i)\)</span>
+<ul>
+<li><strong>Decide</strong> which input to evaluate next, by maximizing an <strong>acquisition function</strong>, often derived from a one-step lookahead approximation of expected utility maximization (Lecture 2): <span class="math display">\[
+\begin{gathered}
+\mathrm{policy}(f \mid \mathcal D_i) = \arg\max_{\boldsymbol x_{i+1} \in \mathcal X} \alpha(\boldsymbol x_{i+1}; \mathcal D_i)
+\\
+\alpha(\boldsymbol x_{i+1}; \mathcal D_i) = \mathbb E_{\mathcal D_{i+1} \mid \boldsymbol x_{i+1}, \mathcal D_i}[ u(\mathcal D_{i+1}) ] - u(\mathcal D_i),
+\\
+\mathcal D_{i+1} = \mathcal D_i \cup \{( \underbrace{\boldsymbol x_{i+1}}_\text{action/choice}, \underbrace{y_{i+1}}_\text{unknown/random})\}
+\end{gathered}
+\]</span></li>
+</ul></li>
+<li><span class="math inline">\(y_{i+1} \gets \mathrm{observe}(\boldsymbol x_{i+1})\)</span>
+<ul>
+<li><strong>Observe</strong> the expensive blackbox function.</li>
+</ul></li>
+<li><span class="math inline">\(\mathcal D_{i+1} \gets \mathcal D_i \cup \{(\boldsymbol x_{i+1}, y_{i+1})\}\)</span><br> <span class="math inline">\(p(f \mid \mathcal D_{i+1}) \propto p\bigl(y_{i+1} \mid f(\boldsymbol x_{i+1})\bigr) \, p(f \mid \mathcal D_i)\)</span>
+<ul>
+<li><strong>Update</strong> the data and the surrogate: Bayes’ rule, with the old posterior as the new prior.</li>
+</ul></li>
+</ol>
+<p><strong>Return</strong> <span class="math inline">\(\mathcal D_T\)</span>, and make a final decision (e.g.&nbsp;which recipe to launch).</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Notation: Dropping the Step Index">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Notation: Dropping the Step Index
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Utilities and acquisition functions only ever look at the <strong>current</strong> data and <strong>one</strong> more evaluation. For the rest of this lecture we drop the step index <span class="math inline">\(i\)</span>:</p>
+<ul>
+<li><span class="math inline">\(\mathcal D\)</span> is the current data (<span class="math inline">\(\mathcal D_i\)</span>).</li>
+<li><span class="math inline">\(\boldsymbol x\)</span> and <span class="math inline">\(y\)</span> are a candidate next input and its unknown outcome (<span class="math inline">\(\boldsymbol x_{i+1}\)</span>, <span class="math inline">\(y_{i+1}\)</span>).</li>
+<li><span class="math inline">\(\mathcal D' \triangleq \mathcal D \cup \{(\boldsymbol x, y)\}\)</span> is the data after that evaluation (<span class="math inline">\(\mathcal D_{i+1}\)</span>).</li>
+</ul>
+</div>
+</div>
+<p>Last lecture, Bayesian decision theory turned a utility <span class="math inline">\(u(\mathcal D)\)</span> into a policy. But what makes a dataset <strong>valuable for optimization</strong>? There is no single answer: each choice of <span class="math inline">\(u\)</span> encodes different goals, and leads to a different policy.</p>
+<ul>
+<li>We will investigate 3 common utility functions in the literature.</li>
+<li>Then we will derive <strong>acquisition functions</strong>, which define the one-step lookahead policy for each utility.</li>
+<li>Where it helps, we will first compute them on the cookies from Lectures 1–2, and then see what changes for continuous inputs.</li>
+</ul>
+<section id="simple-reward" class="level3">
+<h3 class="anchored" data-anchor-id="simple-reward">Simple Reward</h3>
+<p>Recall from Lecture 2: <span class="math display">\[
+u_{\mathrm{SR}}(\mathcal D) = \max_{\boldsymbol x \in \mathcal D} \; \mathbb E\bigl[ f(\boldsymbol x) \mid \mathcal D \bigr]
+\]</span></p>
+<div class="callout callout-style-default callout-note callout-titled" title="Shorthand Notation">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Shorthand Notation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Given <span class="math inline">\(\mathcal D = \{ (\boldsymbol x_j, y_j) \}_{j=-N+1}^i\)</span> (initial data and BO-collected data) <span class="math display">\[\boldsymbol x \in \mathcal D \: \triangleq \: \boldsymbol x \in \{ \boldsymbol x_j \}_{j=-N+1}^i \]</span></p>
+</div>
+</div>
+<ul>
+<li>We will only ever recommend a point we have actually evaluated.</li>
+<li>The value of that point is our (posterior mean) belief about <span class="math inline">\(f\)</span> there, <strong>not</strong> the noisy value we happened to observe.</li>
+</ul>
+</section>
+<section id="global-reward" class="level3">
+<h3 class="anchored" data-anchor-id="global-reward">Global Reward</h3>
+<p><span class="math display">\[
+u_{\mathrm{GR}}(\mathcal D) = \max_{\boldsymbol x \in \mathcal X} \; \mathbb E\bigl[ f(\boldsymbol x) \mid \mathcal D \bigr]
+\]</span></p>
+<ul>
+<li>The difference from the simple reward: the max is over <strong>all of <span class="math inline">\(\mathcal X\)</span></strong>, not just the observed points.
+<ul>
+<li>We may recommend a point we have <strong>never evaluated</strong>, if the model believes it is good.</li>
+<li>Always at least as large as the simple reward, but it puts more trust in the model.</li>
+</ul></li>
+<li>Global and simple reward only differ when <span class="math inline">\(\mathcal X\)</span> contains inputs we haven’t evaluated (e.g.&nbsp;a continuous <span class="math inline">\(\mathcal X\)</span>).</li>
+</ul>
+<!-- 2026-12-11: cumulative reward moved to the theory lecture (lecture_07_theory.qmd). Kept here in case it comes back.
+
+### Cumulative Reward
+
+$$
+u_{\mathrm{CR}}(\mathcal D) = \sum_{\boldsymbol x \in \mathcal D} \mathbb E\bigl[ f(\boldsymbol x) \mid \mathcal D \bigr]
+$$
+
+- **Every evaluation counts**, not just a final recommendation.
+  - E.g. online settings (A/B tests, recommender systems, clinical trials) where each query has a real-world payoff or cost.
+- With the simple or global reward, bad evaluations along the way are free (they only cost budget).
+  With the cumulative reward, they are penalized, so exploration has a direct cost.
+-->
+</section>
+<section id="information-gain" class="level3">
+<h3 class="anchored" data-anchor-id="information-gain">Information Gain</h3>
+<p><strong>Idea:</strong> the utility of a dataset is how much “information” it gives us about some quantity of interest <span class="math inline">\(\omega\)</span>.</p>
+<p><strong>What might we want to learn about?</strong> On the cookies:</p>
+<ul>
+<li><span class="math inline">\(\omega = \boldsymbol x^*\)</span>, the <strong>location</strong> of the maximizer: which recipe is best?</li>
+<li><span class="math inline">\(\omega = f^*\)</span>, the <strong>value</strong> of the maximum: how good can a cookie get?</li>
+<li>Beyond optimization (<strong>active learning</strong>): <span class="math inline">\(\omega = f\)</span>, the whole function: how good is <em>every</em> recipe (e.g.&nbsp;to price a whole menu)?</li>
+</ul>
+<p><strong>Formalizing “information”:</strong></p>
+<ul>
+<li><p><span class="math inline">\(\omega\)</span> is a function of <span class="math inline">\(f\)</span>, so the surrogate induces a distribution over it, e.g.&nbsp;for <span class="math inline">\(\omega = \boldsymbol x^*\)</span>: <span class="math display">\[
+\begin{aligned}
+p(\boldsymbol x^*) &amp;= \int p\bigl(\boldsymbol x^* \mid f(\cdot)\bigr) \, p\bigl(f(\cdot)\bigr) \, \mathrm{d}f \\
+p(\boldsymbol x^* \mid \mathcal D) &amp;= \int p\bigl(\boldsymbol x^* \mid f(\cdot)\bigr) \, p\bigl(f(\cdot) \mid \mathcal D\bigr) \, \mathrm{d}f
+\end{aligned}
+\]</span></p>
+<ul>
+<li>On the cookies, <span class="math inline">\(p(\boldsymbol x^* \mid \mathcal D)\)</span> is a distribution over the <span class="math inline">\(K\)</span> recipes: with the pilot data, <span class="math inline">\(\Pr(\boldsymbol x^* = k \mid \mathcal D) = 0.53, \; 0.45, \; 0.02\)</span> for recipes 1, 2, 3. <!-- NOTE: computed from COOKIE_PILOT (13/20, 2/3, 3/10) with a Beta(1, 1) prior, by numerical integration; recompute if the pilot data change. --></li>
+</ul></li>
+<li><p>Shannon entropy (uncertainty about <span class="math inline">\(\omega\)</span>), before and after data: <span class="math display">\[
+H[\omega] = -\mathbb E_{\omega} \bigl[ \log p(\omega) \bigr]
+\qquad
+H[\omega \mid \mathcal D] = -\mathbb E_{\omega \mid \mathcal D} \bigl[ \log p(\omega \mid \mathcal D) \bigr]
+\]</span></p>
+<div class="callout callout-style-default callout-warning callout-titled" title="Notational Warning">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Notational Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(H[\omega \mid \mathcal D]\)</span> here is <strong>not</strong> the conditional entropy; it is the entropy of the conditional distribution for a given <span class="math inline">\(\mathcal D\)</span>.</p>
+</div>
+</div></li>
+<li><p><strong>Information gain utility:</strong> <span class="math display">\[
+u_{\mathrm{IG}}(\mathcal D) = H[\omega] - H[\omega \mid \mathcal D]
+\]</span></p>
+<ul>
+<li>Entropy is (in expectation) lower after collecting <span class="math inline">\(\mathcal D\)</span>.</li>
+<li>Motivated by the pursuit of knowledge: a mathematical formulation of the scientific method.</li>
+</ul></li>
+</ul>
+</section>
+<section id="comparison" class="level3">
+<h3 class="anchored" data-anchor-id="comparison">Comparison</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Utility</th>
+<th>What makes data valuable?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Simple reward</td>
+<td>A good recommendation among the <strong>observed</strong> points</td>
+</tr>
+<tr class="even">
+<td>Global reward</td>
+<td>A good recommendation <strong>anywhere</strong> in <span class="math inline">\(\mathcal X\)</span></td>
+</tr>
+<tr class="odd">
+<td>Information gain</td>
+<td>Knowing <span class="math inline">\(\omega\)</span> (e.g.&nbsp;where or how large the optimum is)</td>
+</tr>
+</tbody>
+</table>
+<!-- Cumulative reward row (moved to the theory lecture): | Cumulative reward | Every evaluated point is good | -->
+<div class="callout callout-style-default callout-warning callout-titled" title="Dependence on the Model">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Dependence on the Model
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>All of these utilities are computed under our surrogate (or under quantities like <span class="math inline">\(\omega\)</span> that are derived from our surrogate). A misspecified model therefore mis-values data, e.g.&nbsp;<span class="math inline">\(H[\omega \mid \mathcal D] = -\int p(\omega \mid \mathcal D) \log p(\omega \mid \mathcal D) \, \mathrm{d}\omega\)</span> is only as good as <span class="math inline">\(p(\omega \mid \mathcal D)\)</span>.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="from-utilities-to-acquisition-functions" class="level2">
+<h2 class="anchored" data-anchor-id="from-utilities-to-acquisition-functions">From Utilities to Acquisition Functions</h2>
+<section id="simple-reward-expected-improvement" class="level3">
+<h3 class="anchored" data-anchor-id="simple-reward-expected-improvement">Simple Reward → Expected Improvement</h3>
+<p><strong>Utility:</strong> the simple reward <span class="math inline">\(u_{\mathrm{SR}}\)</span> (above).</p>
+<p><strong>Expected improvement (EI):</strong> <span class="math display">\[
+\begin{gathered}
+\alpha_{\mathrm{EI}}(\boldsymbol x; \mathcal D) = \mathbb E_{\mathcal D' \mid \boldsymbol x, \mathcal D} \left[ \max_{\boldsymbol x' \in \mathcal D'} \mathbb E[f(\boldsymbol x') \mid \mathcal D'] \right] - \max_{\boldsymbol x' \in \mathcal D} \mathbb E[f(\boldsymbol x') \mid \mathcal D]
+\\
+\mathcal D' = \mathcal D \cup \{(\underbrace{\boldsymbol x}_\text{action}, \underbrace{y}_\text{random})\}
+\end{gathered}
+\]</span></p>
+<section id="cookies" class="level4">
+<h4 class="anchored" data-anchor-id="cookies">Cookies</h4>
+<ul>
+<li>This is exactly the simple-reward acquisition function from Lecture 2, now with a name.</li>
+<li>Each test has 2 outcomes, and each outcome moves the posterior mean of the tested recipe up or down:</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/lecture03_cookie_ei.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Posterior mean of each recipe's thumbs-up rate now (filled dots: 0.64, 0.60, 0.33) and after one more test (open circles). Recipe 1 moves to 0.65 after a thumbs-up or 0.61 after a thumbs-down; recipe 2 to 0.67 or 0.50; recipe 3 to 0.38 or 0.31. A dashed line at 0.64 marks the current launch, recipe 1. Only recipe 2's thumbs-up rises above the line, and it is shaded as the one outcome that changes the launch." width="640"></p>
+</figure>
+</div>
+<ul>
+<li><strong>Testing recipe 1</strong> moves the launch value up or down, but on average it stays put (the posterior mean is a martingale), so <span class="math inline">\(\alpha_{\mathrm{EI}} = 0\)</span>.</li>
+<li><strong>Testing recipe 3</strong> can’t overtake recipe 1, so <span class="math inline">\(\alpha_{\mathrm{EI}} = 0\)</span>.</li>
+<li><strong>Testing recipe 2</strong> has upside without downside: a thumbs-up (probability 0.60) makes it the new launch at 0.67; a thumbs-down leaves us with recipe 1. So <span class="math inline">\(\alpha_{\mathrm{EI}} = 0.60 \times (0.67 - 0.64) \approx 0.018\)</span>.</li>
+</ul>
+</section>
+<section id="continuous-inputs" class="level4">
+<h4 class="anchored" data-anchor-id="continuous-inputs">Continuous Inputs</h4>
+<ul>
+<li>The outcome at <span class="math inline">\(\boldsymbol x\)</span> can change the posterior mean at every evaluated input, so the exact expectation is awkward.</li>
+<li><strong>A common approximation:</strong> treat the current simple reward as a fixed <strong>incumbent</strong>, <span class="math display">\[
+f^*_{\mathcal D} \triangleq u_{\mathrm{SR}}(\mathcal D) = \max_{\boldsymbol x' \in \mathcal D} \mathbb E[f(\boldsymbol x') \mid \mathcal D]
+\]</span> (not to be confused with <span class="math inline">\(f^*\)</span>, the max over all of <span class="math inline">\(\mathcal X\)</span>), and assume that the evaluation reveals <span class="math inline">\(f(\boldsymbol x)\)</span> without changing our beliefs about the other evaluated inputs. The simple reward after the evaluation is then <span class="math inline">\(\max\bigl(f(\boldsymbol x), f^*_{\mathcal D}\bigr)\)</span>, so <span class="math display">\[
+\begin{aligned}
+\alpha_{\mathrm{EI}}(\boldsymbol x; \mathcal D)
+&amp;= \mathbb E_{\mathcal D' \mid \boldsymbol x, \mathcal D} \bigl[ u_{\mathrm{SR}}(\mathcal D') \bigr] - u_{\mathrm{SR}}(\mathcal D) \\
+&amp;\approx \mathbb E_{f(\boldsymbol x) \mid \mathcal D} \bigl[ \max\bigl( f(\boldsymbol x), f^*_{\mathcal D} \bigr) \bigr] - f^*_{\mathcal D} \\
+&amp;= \mathbb E_{f(\boldsymbol x) \mid \mathcal D} \bigl[ \max\bigl( f(\boldsymbol x) - f^*_{\mathcal D}, 0 \bigr) \bigr]
+\end{aligned}
+\]</span>
+<ul>
+<li>This is the usual textbook form of EI. It only needs the posterior of <span class="math inline">\(f\)</span> at a single input.</li>
+</ul></li>
+<li>For many surrogates, including GPs (Lecture 4), this expectation has a closed form. We will discuss the computational procedures for this acquisition function and others in Lecture 6.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Demo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Demo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_demo.ipynb"><code>1d_bo_demo.ipynb</code></a> (EI, with a GP surrogate as a black box). Notice that EI:</p>
+<ul>
+<li>vanishes near existing observations, and</li>
+<li>explores less than KG (below).</li>
+</ul>
+</div>
+</div>
+<p><strong>Properties of EI:</strong></p>
+<ul>
+<li>Vanishes wherever we are already confident that <span class="math inline">\(f(\boldsymbol x) \le f^*_{\mathcal D}\)</span> (e.g.&nbsp;at well-tested inputs).</li>
+</ul>
+</section>
+</section>
+<section id="global-reward-knowledge-gradient" class="level3">
+<h3 class="anchored" data-anchor-id="global-reward-knowledge-gradient">Global Reward → Knowledge Gradient</h3>
+<p><strong>Utility:</strong> the global reward <span class="math inline">\(u_{\mathrm{GR}}\)</span> (above).</p>
+<p><strong>Knowledge gradient (KG):</strong> <span class="math display">\[
+\alpha_{\mathrm{KG}}(\boldsymbol x; \mathcal D) = \mathbb E_{\mathcal D' \mid \boldsymbol x, \mathcal D} \left[ \max_{\boldsymbol x' \in \mathcal X} \mathbb E[f(\boldsymbol x') \mid \mathcal D'] \right] - \max_{\boldsymbol x' \in \mathcal X} \mathbb E[f(\boldsymbol x') \mid \mathcal D]
+\]</span></p>
+<section id="cookies-1" class="level4">
+<h4 class="anchored" data-anchor-id="cookies-1">Cookies</h4>
+<ul>
+<li>Every recipe has already been tested, so the global reward equals the simple reward, and KG = EI. Nothing new.</li>
+</ul>
+</section>
+<section id="continuous-inputs-1" class="level4">
+<h4 class="anchored" data-anchor-id="continuous-inputs-1">Continuous Inputs</h4>
+<ul>
+<li>KG differs from EI only when <span class="math inline">\(\mathcal X\)</span> has inputs we haven’t evaluated, <strong>and</strong> the surrogate links them to the evaluated ones (nearby inputs are similar; Lecture 1, Part 3).</li>
+<li><strong>Recommending unevaluated inputs changes where we evaluate.</strong> An evaluation is now valuable if it changes our beliefs <strong>anywhere</strong> in <span class="math inline">\(\mathcal X\)</span>, not only at the evaluated point. With a smooth surrogate, KG may evaluate a point that is unlikely to be good itself, because its outcome could move the maximizer of the posterior mean.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Demo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Demo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_demo.ipynb"><code>1d_bo_demo.ipynb</code></a> (KG vs.&nbsp;EI).</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="Exercise: KG Near Observations">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise: KG Near Observations
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Play around with the demo. Note that KG can have high value close to already-observed values. This seems wasteful, but it isn’t. Why?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>The updated posterior mean depends on where we evaluate. Evaluating near an existing observation takes in <strong>gradient information</strong>, which can move the location of the maximum of the posterior mean.</p>
+</details>
+</div>
+</div>
+<p><strong>Properties of KG:</strong></p>
+<ul>
+<li>The global reward simulates <strong>finite-differencing</strong> to learn <span class="math inline">\(\nabla f(\boldsymbol x)\)</span>.</li>
+<li>KG explores more than EI.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Pros of KG</th>
+<th>Pros of EI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Less myopic</td>
+<td>Simple reward is naturally risk-averse</td>
+</tr>
+<tr class="even">
+<td>A “more accurate” utility</td>
+<td>Computationally simpler</td>
+</tr>
+</tbody>
+</table>
+<!-- 2026-12-11: cumulative reward moved to the theory lecture (lecture_07_theory.qmd). Kept here in case it comes back.
+
+## Cumulative Reward → Posterior Mean
+
+**Utility:** the cumulative reward $u_{\mathrm{CR}}$ (above).
+$$
+\begin{aligned}
+\alpha_{\mathrm{CR}}(\boldsymbol x; \mathcal D)
+&= \mathbb E_{\mathcal D' \mid \boldsymbol x, \mathcal D} \left[ \sum_{\boldsymbol x' \in \mathcal D'} \mathbb E\bigl[ f(\boldsymbol x') \mid \mathcal D' \bigr] \right] - \sum_{\boldsymbol x' \in \mathcal D} \mathbb E\bigl[ f(\boldsymbol x') \mid \mathcal D \bigr] \\
+&= \sum_{\boldsymbol x' \in \mathcal D'} \mathbb E\bigl[ f(\boldsymbol x') \mid \mathcal D \bigr] - \sum_{\boldsymbol x' \in \mathcal D} \mathbb E\bigl[ f(\boldsymbol x') \mid \mathcal D \bigr] \\
+&= \mathbb E\bigl[ f(\boldsymbol x) \mid \mathcal D \bigr]
+\end{aligned}
+$$
+
+- Second line: law of total expectation. Averaging the updated posterior mean over the unknown outcome gives back the current posterior mean.
+  (The inputs in $\mathcal D'$, those of $\mathcal D$ plus $\boldsymbol x$, are known; only the outcome at $\boldsymbol x$ is random.)
+- So the policy just **maximizes the posterior mean**.
+
+**Why this policy doesn't make sense:**
+
+- **Pure exploitation:** the posterior uncertainty at $\boldsymbol x$ plays no role.
+- **The culprit is myopia.**
+  - One-step lookahead pretends that $\boldsymbol x$ is the last evaluation.
+  - With one evaluation left, exploiting *is* optimal: there is no future in which learning pays off.
+  - This utility requires 2+ step lookahead for a sensible exploration–exploitation trade-off.
+- Contrast with EI and KG: their utilities take a **max**, which is convex in the outcome, so uncertainty at $\boldsymbol x$ raises the expected utility (upside without downside).
+  The cumulative reward is **linear** in the outcome, so uncertainty adds nothing.
+  - This is the same reason uncertainty played no role in Lecture 2's single decision with $u = f(\boldsymbol x)$: uncertainty only matters for nonlinear utilities.
+-->
+</section>
+</section>
+<section id="information-gain-mutual-information" class="level3">
+<h3 class="anchored" data-anchor-id="information-gain-mutual-information">Information Gain → Mutual Information</h3>
+<p><strong>Utility:</strong> the information gain <span class="math inline">\(u_{\mathrm{IG}}\)</span> (above), for some quantity of interest <span class="math inline">\(\omega\)</span>.</p>
+<p><strong>One-step lookahead:</strong> <span class="math display">\[
+\begin{aligned}
+\alpha_{\mathrm{IG}}(\boldsymbol x; \mathcal D)
+&amp;= \mathbb E_{\mathcal D' \mid \boldsymbol x, \mathcal D} \bigl[ H[\omega] - H[\omega \mid \mathcal D'] \bigr] - \bigl( H[\omega] - H[\omega \mid \mathcal D] \bigr) \\
+&amp;= H[\omega \mid \mathcal D] - \mathbb E_{\mathcal D' \mid \boldsymbol x, \mathcal D} \bigl[ H[\omega \mid \mathcal D'] \bigr]
+\end{aligned}
+\]</span></p>
+<ul>
+<li>The prior entropy <span class="math inline">\(H[\omega]\)</span> cancels: only the <strong>expected reduction</strong> in the entropy of <span class="math inline">\(\omega\)</span> from one more evaluation matters.</li>
+</ul>
+<p><strong>This is a mutual information</strong> between <span class="math inline">\(\omega\)</span> and the next observation: <span class="math display">\[
+\begin{aligned}
+\alpha_{\mathrm{IG}}(\boldsymbol x; \mathcal D)
+&amp;= I(\omega; \mathcal D' \mid \boldsymbol x, \mathcal D)
+\\
+&amp;\triangleq \mathbb E_{\omega, \mathcal D' \mid \boldsymbol x, \mathcal D} \left[ \log \frac{p(\omega, \mathcal D' \mid \boldsymbol x, \mathcal D)}{p(\omega \mid \mathcal D) \, p(\mathcal D' \mid \boldsymbol x, \mathcal D)} \right]
+\end{aligned}
+\]</span></p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Derivation">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Derivation
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>All expectations below are under the joint <span class="math inline">\(p(\omega, \mathcal D' \mid \boldsymbol x, \mathcal D)\)</span>: <span class="math display">\[
+\begin{aligned}
+\alpha_{\mathrm{IG}}(\boldsymbol x; \mathcal D)
+&amp;= -\mathbb E_{\omega \mid \mathcal D} \bigl[ \log p(\omega \mid \mathcal D) \bigr] + \mathbb E_{\mathcal D' \mid \boldsymbol x, \mathcal D} \Bigl[ \mathbb E_{\omega \mid \mathcal D'} \bigl[ \log p(\omega \mid \mathcal D') \bigr] \Bigr] \\
+&amp;= \mathbb E_{\omega, \mathcal D' \mid \boldsymbol x, \mathcal D} \bigl[ \log p(\omega \mid \mathcal D') - \log p(\omega \mid \mathcal D) \bigr] \\
+&amp;= \mathbb E_{\omega, \mathcal D' \mid \boldsymbol x, \mathcal D} \left[ \log \frac{p(\omega, \mathcal D' \mid \boldsymbol x, \mathcal D)}{p(\omega \mid \mathcal D) \, p(\mathcal D' \mid \boldsymbol x, \mathcal D)} \right]
+\end{aligned}
+\]</span></p>
+<p>In the second line, note the first expectation doesn’t depend on <span class="math inline">\(\mathcal D'\)</span>, so both terms are expectations under the joint.</p>
+</div>
+</div>
+</div>
+<ul>
+<li><span class="math inline">\(\mathcal D'\)</span> differs from <span class="math inline">\(\mathcal D\)</span> only by the outcome <span class="math inline">\(y\)</span>, so this is also <span class="math inline">\(I(\omega; y \mid \boldsymbol x, \mathcal D)\)</span>: how much would observing <span class="math inline">\(y\)</span> tell us about <span class="math inline">\(\omega\)</span>?</li>
+</ul>
+<section id="different-omega-different-acquisition-functions" class="level4">
+<h4 class="anchored" data-anchor-id="different-omega-different-acquisition-functions">Different <span class="math inline">\(\omega\)</span>, Different Acquisition Functions</h4>
+<p>Each quantity of interest from the <a href="#information-gain">Information Gain</a> utility gives its own acquisition function:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\omega\)</span></th>
+<th>Acquisition function</th>
+<th>Evaluates where…</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\boldsymbol x^*\)</span> (location of the max)</td>
+<td><strong>Entropy search</strong> (ES)</td>
+<td>…the outcome best pins down <em>where</em> the maximizer is</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(f^*\)</span> (value of the max)</td>
+<td><strong>Max-value entropy search</strong> (MES)</td>
+<td>…the outcome best pins down <em>how large</em> the maximum is</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(f\)</span> (the whole function)</td>
+<td><strong>Uncertainty sampling</strong> (active learning)</td>
+<td>…we are most uncertain about <span class="math inline">\(f(\boldsymbol x)\)</span></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>For optimization (ES, MES):</strong> these are expensive. <span class="math inline">\(p(\boldsymbol x^* \mid \mathcal D')\)</span> or <span class="math inline">\(p(f^* \mid \mathcal D')\)</span> has no closed form on a continuous <span class="math inline">\(\mathcal X\)</span>, so practical methods rely on sampling and further approximations (Garnett Ch. 8). MES is the cheaper of the two, since <span class="math inline">\(f^*\)</span> is a scalar.</li>
+<li><strong>For active learning:</strong> with a GP surrogate (Lecture 4) and Gaussian observation noise, the mutual information has a closed form, <span class="math display">\[
+I(f; y \mid \boldsymbol x, \mathcal D) = \tfrac12 \log\Bigl( 1 + \sigma^2_{\mathcal D}(\boldsymbol x) / \sigma^2 \Bigr),
+\]</span> so the policy evaluates wherever the posterior standard deviation <span class="math inline">\(\sigma_{\mathcal D}(\boldsymbol x)\)</span> is largest. This quantity returns in the theory lecture (Lecture 7).</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="(Optional) Derivation of the Active Learning Formula">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>(Optional) Derivation of the Active Learning Formula
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Mutual information is symmetric, <span class="math inline">\(I(f; y \mid \boldsymbol x, \mathcal D) = I(y; f \mid \boldsymbol x, \mathcal D)\)</span>, so we can swap the roles of <span class="math inline">\(f\)</span> and <span class="math inline">\(y\)</span> in the one-step lookahead derivation above: <span class="math display">\[
+I(f; y \mid \boldsymbol x, \mathcal D) = H[y \mid \boldsymbol x, \mathcal D] - \mathbb E_{f \mid \mathcal D} \bigl[ H[y \mid \boldsymbol x, f, \mathcal D] \bigr].
+\]</span> With a GP, <span class="math inline">\(y \mid \boldsymbol x, \mathcal D \sim \mathcal N\bigl(\mu_{\mathcal D}(\boldsymbol x), \sigma^2_{\mathcal D}(\boldsymbol x) + \sigma^2\bigr)\)</span>, and given <span class="math inline">\(f\)</span>, <span class="math inline">\(y \sim \mathcal N\bigl(f(\boldsymbol x), \sigma^2\bigr)\)</span>. A Gaussian with variance <span class="math inline">\(s^2\)</span> has entropy <span class="math inline">\(\tfrac12 \log(2 \pi e s^2)\)</span>, so <span class="math display">\[
+I(f; y \mid \boldsymbol x, \mathcal D) = \tfrac12 \log\bigl( 2 \pi e (\sigma^2_{\mathcal D}(\boldsymbol x) + \sigma^2) \bigr) - \tfrac12 \log\bigl( 2 \pi e \sigma^2 \bigr) = \tfrac12 \log\Bigl( 1 + \sigma^2_{\mathcal D}(\boldsymbol x) / \sigma^2 \Bigr).
+\]</span></p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Demo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Demo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_demo.ipynb"><code>1d_bo_demo.ipynb</code></a> (max-value entropy search vs.&nbsp;EI and KG).</p>
+</div>
+</div>
+<p><strong>Properties of information-gain policies:</strong></p>
+<ul>
+<li>Flexible: change <span class="math inline">\(\omega\)</span> to match the goal, including goals other than optimization.</li>
+<li>Often expensive to compute, and require approximations.</li>
+<li>Rarely used in practice (unless we have a non-optimization goal, like active learning or preference learning).</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="not-every-acquisition-function-comes-from-a-utility" class="level2">
+<h2 class="anchored" data-anchor-id="not-every-acquisition-function-comes-from-a-utility">Not Every Acquisition Function Comes From a Utility</h2>
+<p>Every policy so far was derived from a utility via one-step lookahead. Some popular policies are not.</p>
+<section id="upper-confidence-bound-ucb" class="level3">
+<h3 class="anchored" data-anchor-id="upper-confidence-bound-ucb">Upper Confidence Bound (UCB)</h3>
+<p>Recall from Lecture 1, where we used it on both the cookies and continuous inputs: <span class="math display">\[
+\alpha_{\mathrm{UCB}}(\boldsymbol x; \mathcal D) = \mu_{\mathcal D}(\boldsymbol x) + \beta \, \sigma_{\mathcal D}(\boldsymbol x)
+\]</span></p>
+<ul>
+<li>A hand-designed heuristic (optimism in the face of uncertainty).</li>
+<li>The exploration–exploitation trade-off is set by hand with <span class="math inline">\(\beta\)</span>.</li>
+<li>Not used much in practice, except in theoretical proofs of BO convergence (see Lecture 7).</li>
+</ul>
+</section>
+<section id="thompson-sampling-ts" class="level3">
+<h3 class="anchored" data-anchor-id="thompson-sampling-ts">Thompson Sampling (TS)</h3>
+<p><strong>Thompson sampling</strong> comes from the multi-armed bandit literature. It can be written as a <strong>random acquisition function</strong>: <span class="math display">\[
+\tilde f \sim f \mid \mathcal D, \qquad \alpha_{\mathrm{TS}}(\boldsymbol x; \mathcal D) = \tilde f(\boldsymbol x), \qquad \boldsymbol x = \arg\max_{\boldsymbol x' \in \mathcal X} \tilde f(\boldsymbol x')
+\]</span></p>
+<p>What does it mean to <strong>sample a function</strong> <span class="math inline">\(\tilde f \sim f \mid \mathcal D\)</span>?</p>
+<section id="cookies-2" class="level4">
+<h4 class="anchored" data-anchor-id="cookies-2">Cookies</h4>
+<ul>
+<li>A function on <span class="math inline">\(\mathcal X = \{1, \ldots, K\}\)</span> is just a list of <span class="math inline">\(K\)</span> values, <span class="math inline">\(f = (\theta_1, \ldots, \theta_K)\)</span>.</li>
+<li>Sampling <span class="math inline">\(\tilde f\)</span> means sampling each value from its posterior, independently (the recipes are independent): <span class="math display">\[
+\tilde\theta_k \sim \mathrm{Beta}(a + s_k, \; b + n_k - s_k), \qquad k = 1, \ldots, K
+\]</span></li>
+<li>TS taste-tests the recipe with the largest sample.</li>
+</ul>
+</section>
+<section id="continuous-inputs-2" class="level4">
+<h4 class="anchored" data-anchor-id="continuous-inputs-2">Continuous Inputs</h4>
+<ul>
+<li>A function on a continuous <span class="math inline">\(\mathcal X\)</span> has infinitely many values, and with a smooth surrogate they are dependent.</li>
+<li>A sample <span class="math inline">\(\tilde f\)</span> is a random smooth function that is consistent with the data: it passes near the observations, and wanders within the sausage where we are uncertain.</li>
+<li>In practice, we draw it on a finite set of inputs, or with an approximation (for GPs: Lecture 6).</li>
+</ul>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/lecture03_ts_samples.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="The sugar-amount GP posterior from Lecture 1, drawn as a gray 95% credible band, with three sample functions (solid, dashed and dotted lines). Each sample stays close to the tested sugar amounts and wanders within the band elsewhere. A triangle marks each sample's maximizer, at roughly 45, 56 and 72 grams: two of the three are between tested amounts." width="500"></p>
+</figure>
+</div>
+<ul>
+<li>Each sample has its own maximizer. Different samples are maximized in different places, which is how TS explores.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Demo">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Demo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_ts_demo.ipynb"><code>1d_bo_ts_demo.ipynb</code></a>: Thompson sampling (GP surrogate as a black box).</p>
+</div>
+</div>
+<p><strong>Properties of TS:</strong></p>
+<ul>
+<li>Sometimes slow convergence: no variance reduction from averaging.</li>
+<li>Natural exploration vs.&nbsp;exploitation. (Why?)</li>
+<li>Extensible to batch acquisition: <span class="math display">\[
+\tilde f_1, \ldots, \tilde f_B \sim f \mid \mathcal D, \qquad \{\boldsymbol x_1, \ldots, \boldsymbol x_B\} = \Bigl\{ \arg\max_{\boldsymbol x \in \mathcal X} \tilde f_b(\boldsymbol x) \Bigr\}_{b=1}^B
+\]</span></li>
+<li>Extensible beyond simple BO, similar to information gain.</li>
+</ul>
+</section>
+</section>
+</section>
+<section id="choosing-an-acquisition-function" class="level2">
+<h2 class="anchored" data-anchor-id="choosing-an-acquisition-function">Choosing an Acquisition Function</h2>
+<p>Different utilities (or randomness) lead to subtle but important different exploration–exploitation trade-offs:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Acquisition</th>
+<th>Typical behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EI</td>
+<td>More exploitative than KG; vanishes near observations; can stall near the incumbent <span class="math inline">\(f^*_{\mathcal D}\)</span></td>
+</tr>
+<tr class="even">
+<td>KG</td>
+<td>Explores more than EI; may evaluate near observations to learn gradients</td>
+</tr>
+<tr class="odd">
+<td>TS</td>
+<td>Explores in proportion to the probability of being the maximizer; random, so it varies between runs</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>These differences are easy to see in 1D, but in higher dimensions all we can see are performance curves.</li>
+<li>They depend on the model: under a misspecified prior, an acquisition function can confidently explore (or exploit) in the wrong places.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Explore the Subtleties Yourself">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Explore the Subtleties Yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_demo.ipynb"><code>1d_bo_demo.ipynb</code></a> and <a href="https://github.com/gpleiss/gp_bo_demos/blob/main/1d_bo_ts_demo.ipynb"><code>1d_bo_ts_demo.ipynb</code></a>.</p>
+</div>
+</div>
+<section id="useful-features" class="level3">
+<h3 class="anchored" data-anchor-id="useful-features">Useful Features</h3>
+<p>Some acquisition functions have features that others lack:</p>
+<ul>
+<li><strong>TS: batch acquisition</strong> comes for free (draw <span class="math inline">\(B\)</span> posterior samples, maximize each).</li>
+<li><strong>IG: extensions beyond optimization.</strong> Change <span class="math inline">\(\omega\)</span> to match the goal, e.g.&nbsp;<span class="math inline">\(\omega = f\)</span> for learning the whole function (active learning).</li>
+</ul>
+</section>
+<section id="in-practice-start-with-ei" class="level3">
+<h3 class="anchored" data-anchor-id="in-practice-start-with-ei">In Practice: Start with EI</h3>
+<p>EI is the most common default:</p>
+<ul>
+<li>Closed form for many surrogates (including GPs), so it is cheap to compute and to optimize.</li>
+<li>Strong empirical performance across many benchmarks.</li>
+</ul>
+</section>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<ol type="1">
+<li>One-step lookahead (Lecture 2) turns a utility <span class="math inline">\(u(\mathcal D)\)</span> into an acquisition function <span class="math inline">\(\alpha(\boldsymbol x; \mathcal D) = \mathbb E_{\mathcal D' \mid \boldsymbol x, \mathcal D}[u(\mathcal D')] - u(\mathcal D)\)</span>, where <span class="math inline">\(\mathcal D'\)</span> adds one evaluation at <span class="math inline">\(\boldsymbol x\)</span>.</li>
+<li>Simple reward → <strong>EI</strong>: exact for the cookies; on continuous inputs, usually approximated as <span class="math inline">\(\mathbb E[\max(f(\boldsymbol x) - f^*_{\mathcal D}, 0)]\)</span>, which has a closed form for many surrogates, including GPs.</li>
+<li>Global reward → <strong>KG</strong>: identical to EI for the cookies. With a smooth surrogate on a continuous <span class="math inline">\(\mathcal X\)</span>, recommending unevaluated inputs means an evaluation is valuable if it moves our beliefs anywhere, so KG explores more than EI (e.g.&nbsp;finite differencing near observations).</li>
+<li>Information gain → <strong>mutual information</strong> between <span class="math inline">\(\omega\)</span> and the next observation. The choice of <span class="math inline">\(\omega\)</span> sets the goal: <span class="math inline">\(\boldsymbol x^*\)</span> (entropy search) or <span class="math inline">\(f^*\)</span> (max-value entropy search) for optimization, or <span class="math inline">\(f\)</span> for active learning (uncertainty sampling).</li>
+<li>Not every policy comes from a utility: <strong>Thompson sampling</strong> maximizes a random sample function from the surrogate (equivalently, samples from <span class="math inline">\(p(\boldsymbol x^* \mid \mathcal D)\)</span>). TS explores naturally and extends easily to batches and other objectives.</li>
+<li>Acquisition functions differ subtly in how they explore, and some offer useful features (batches for TS, goals beyond optimization for IG). In practice, EI is the usual default.</li>
+</ol>
+<!-- Cumulative reward summary point (moved to the theory lecture):
+4. Cumulative reward with one-step lookahead just maximizes the posterior mean: the utility is linear in the outcome, so uncertainty adds nothing, and myopia ignores the future value of learning. This utility needs at least two-step lookahead to explore.
+-->
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

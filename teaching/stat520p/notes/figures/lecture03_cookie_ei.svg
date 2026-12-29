@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 262" width="640" height="262" font-family="'Times New Roman', Times, serif" font-size="16">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="black"/>
+    </marker>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="black" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <!-- axes -->
+  <line x1="60.0" y1="230.0" x2="420.0" y2="230.0" stroke="black" stroke-width="1"/>
+  <line x1="60.0" y1="230.0" x2="60.0" y2="28.0" stroke="black" stroke-width="1.0" marker-end="url(#arrow)"/>
+  <text x="66.0" y="32.0" font-size="15">posterior mean of <tspan font-style="italic">f</tspan>(<tspan font-style="italic" font-weight="bold">x</tspan>)</text>
+  <line x1="55.0" y1="211.0" x2="60.0" y2="211.0" stroke="black" stroke-width="1"/>
+  <text x="52.0" y="216.0" text-anchor="end" font-size="14">0.3</text>
+  <line x1="55.0" y1="135.0" x2="60.0" y2="135.0" stroke="black" stroke-width="1"/>
+  <text x="52.0" y="140.0" text-anchor="end" font-size="14">0.5</text>
+  <line x1="55.0" y1="59.0" x2="60.0" y2="59.0" stroke="black" stroke-width="1"/>
+  <text x="52.0" y="64.0" text-anchor="end" font-size="14">0.7</text>
+  <!-- incumbent: the recipe we would launch now -->
+  <line x1="60.0" y1="83.2" x2="430.0" y2="83.2" stroke="black" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="436.0" y="88.2" font-size="15">launch now: recipe 1</text>
+  <!-- recipe 1 -->
+  <line x1="96.0" y1="83.2" x2="138.8" y2="77.2" stroke="black" stroke-width="1"/>
+  <line x1="96.0" y1="83.2" x2="138.8" y2="93.7" stroke="black" stroke-width="1"/>
+  <circle cx="96.0" cy="83.2" r="4.5" fill="black"/>
+  <circle cx="138.8" cy="77.2" r="5" fill="white" stroke="black" stroke-width="1.5"/>
+  <circle cx="138.8" cy="93.7" r="5" fill="white" stroke="black" stroke-width="1.5"/>
+  <text x="147.8" y="81.2" font-size="13">up</text>
+  <text x="147.8" y="102.7" font-size="13">down</text>
+  <text x="116.2" y="250.0" text-anchor="middle" font-size="15">recipe 1</text>
+  <!-- recipe 2 -->
+  <line x1="208.5" y1="97.0" x2="251.2" y2="71.7" stroke="black" stroke-width="1"/>
+  <line x1="208.5" y1="97.0" x2="251.2" y2="135.0" stroke="black" stroke-width="1"/>
+  <circle cx="208.5" cy="97.0" r="4.5" fill="black"/>
+  <circle cx="251.2" cy="71.7" r="5" fill="#b0b0b0" stroke="black" stroke-width="1.5"/>
+  <circle cx="251.2" cy="135.0" r="5" fill="white" stroke="black" stroke-width="1.5"/>
+  <text x="260.2" y="75.7" font-size="13">up</text>
+  <text x="260.2" y="144.0" font-size="13">down</text>
+  <text x="228.8" y="250.0" text-anchor="middle" font-size="15">recipe 2</text>
+  <!-- recipe 3 -->
+  <line x1="321.0" y1="198.3" x2="363.8" y2="178.8" stroke="black" stroke-width="1"/>
+  <line x1="321.0" y1="198.3" x2="363.8" y2="208.1" stroke="black" stroke-width="1"/>
+  <circle cx="321.0" cy="198.3" r="4.5" fill="black"/>
+  <circle cx="363.8" cy="178.8" r="5" fill="white" stroke="black" stroke-width="1.5"/>
+  <circle cx="363.8" cy="208.1" r="5" fill="white" stroke="black" stroke-width="1.5"/>
+  <text x="372.8" y="182.8" font-size="13">up</text>
+  <text x="372.8" y="217.1" font-size="13">down</text>
+  <text x="341.2" y="250.0" text-anchor="middle" font-size="15">recipe 3</text>
+  <!-- legend -->
+  <circle cx="442.0" cy="120.0" r="4.5" fill="black"/>
+  <text x="454.0" y="125.0" font-size="14">now</text>
+  <circle cx="442.0" cy="142" r="5" fill="white" stroke="black" stroke-width="1.5"/>
+  <text x="454.0" y="147.0" font-size="14">after one more test</text>
+  <circle cx="442.0" cy="164" r="5" fill="#b0b0b0" stroke="black" stroke-width="1.5"/>
+  <text x="454.0" y="169.0" font-size="14">… that changes the launch</text>
+</svg>

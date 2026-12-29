@@ -1,27 +1,27 @@
 self.__precacheManifest = (self.__precacheManifest || []).concat([
   {
-    "revision": "9a6364b23deb54f248328e516087f8f5",
+    "revision": "1cc89472def7626bbaacf5950ee77b2b",
     "url": "/index.html"
   },
   {
-    "revision": "85a51b31ab9f7d2f22bc",
+    "revision": "90dec97dd2cbe60e59d4",
     "url": "/static/css/2.56ad470f.chunk.css"
   },
   {
-    "revision": "79d1f3a8a8ca42e50770",
+    "revision": "c493b67c83f0a803a6fb",
     "url": "/static/css/main.6167a1a5.chunk.css"
   },
   {
-    "revision": "85a51b31ab9f7d2f22bc",
-    "url": "/static/js/2.d6d03fd6.chunk.js"
+    "revision": "90dec97dd2cbe60e59d4",
+    "url": "/static/js/2.83bd4f44.chunk.js"
   },
   {
     "revision": "61e8a0bdc8e17cf7318706250e7b1759",
-    "url": "/static/js/2.d6d03fd6.chunk.js.LICENSE.txt"
+    "url": "/static/js/2.83bd4f44.chunk.js.LICENSE.txt"
   },
   {
-    "revision": "79d1f3a8a8ca42e50770",
-    "url": "/static/js/main.ce7304aa.chunk.js"
+    "revision": "c493b67c83f0a803a6fb",
+    "url": "/static/js/main.afab4958.chunk.js"
   },
   {
     "revision": "ddbfd08e02def1fb30c5",
@@ -368,6 +368,10 @@ self.__precacheManifest = (self.__precacheManifest || []).concat([
     "url": "/static/media/mnist.4cb9b0a5.png"
   },
   {
+    "revision": "b98f9e7a290f44df80235beeec4abc82",
+    "url": "/static/media/mvn_cheat_sheet_2023.b98f9e7a.pdf"
+  },
+  {
     "revision": "759f387860abb73fcf49af2702ab7616",
     "url": "/static/media/proxima_nova_alt_black-webfont.759f3878.woff2"
   },
@@ -421,11 +425,11 @@ self.__precacheManifest = (self.__precacheManifest || []).concat([
   },
   {
     "revision": "60818d1b187430f8e2f7255d8e15f6c2",
-    "url": "/static/media/stat520p_pset1.60818d1b.pdf"
+    "url": "/static/media/stat520p_pset1_2023.60818d1b.pdf"
   },
   {
     "revision": "83ad06d5c594d091bbbb73b60909b4e5",
-    "url": "/static/media/stat520p_pset1.83ad06d5.tex"
+    "url": "/static/media/stat520p_pset1_2023.83ad06d5.tex"
   },
   {
     "revision": "4aee32b9e342487ea40f1c7a805f79c9",
