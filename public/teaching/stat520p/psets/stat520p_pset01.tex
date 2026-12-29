@@ -11,7 +11,8 @@
 \usepackage{color,xcolor}  % For colored text
 \usepackage{enumitem}  % For better list support
 \usepackage{titlesec}  % For formatting title
-\usepackage{comment}  % For ``commenting'' out answer envirnoment
+\usepackage{comment}  % For ``commenting'' out answer environment
+\usepackage{framed}  % For the AI-use box
 
 
 % Edit title
@@ -82,10 +83,10 @@
 \maketitle
 
 \color{\doccolor}
-The purpose of this problem set is to ensure that you feel comfortable with multivariate Gaussian distributions and their manipulations.
-(They come up a lot in Bayesian optimization.)
-If you have a strong background in Bayesian statistics, this problem set should be fairly straightforward.
-If you are new to Gaussian distributions, this problem set should build fluency that you will need for the class.
+This problem set makes sure that you are comfortable with multivariate Gaussian distributions and their manipulations,
+which come up a lot in Bayesian optimization.
+With a strong background in Bayesian statistics, it should be fairly straightforward;
+if you are new to Gaussian distributions, it will build fluency that you will need for the class.
 If these problems feel extremely difficult, then you will likely find this course to be technically overwhelming.
 
 \sectionbreak
@@ -93,14 +94,13 @@ If these problems feel extremely difficult, then you will likely find this cours
 \paragraph{A quick note on notation.}
 Variable names should use the following convention:
 \begin{itemize}
-  \item deterministic scalars will be represented by lowercase/non-bold letters (e.g. $a$, $\theta$, etc.);
-  \item deterministic vectors will be represented by lowercase/bold letters (e.g. $\va$, $\vtheta$, etc.);
-  \item deterministic matrices will be represented by uppercase/bold letters (e.g. $\mA$, $\mTheta$, etc.); and
-  \item all random variables---scalar, vector, or matrix---will be represented by uppercase/non-bold letters (e.g. $A$, $\Theta$, etc.).
+  \item deterministic scalars are lowercase/non-bold letters (e.g. $a$, $\theta$);
+  \item deterministic vectors are lowercase/bold letters (e.g. $\va$, $\vtheta$);
+  \item deterministic matrices are uppercase/bold letters (e.g. $\mA$, $\mTheta$); and
+  \item all random variables (scalar, vector, or matrix) are uppercase/non-bold letters (e.g. $A$, $\Theta$).
 \end{itemize}
 %
-(For the rest of the course, we will often use the same notation for deterministic and random variables.
-However, I am differentiating them in this problem set for clarity.)
+(Later in the course, we will drop this distinction.)
 
 $p(Y=\va)$ refers to the density of the random variable $Y$ evaluated at $\va$.
 $\normal(a; \mu, \sigma^2)$ refers to the function that evaluates the $\mu$-mean $\sigma^2$-variance Gaussian density on the scalar $a \in \R$;
@@ -125,12 +125,24 @@ You should solve all of these problems using only the following rules:
     with $p(Y\!=\!\va, Z\!=\!\vb) = p(Y\!=\!\va) p(Z\!=\!\vb)$ if and only if $Y$ and $Z$ are independent;
   \item the change of variables formula---if $\vg(\cdot)$ is a differentiable and bijective function, then
     $$p(Y\!=\!\va) = \left\vert \mJ_{\vg}(\va) \right\vert \: p(\vg(Y)\!=\!\vg(\va)),$$
-    where $\mJ_\vg(\va)$ is the Jacobian matrix of $\vg$ evaluated at $\va$,
-    and $\vert \cdot \vert$ denotes the absolute value of the determinant;
+    where $\mJ_\vg(\va)$ is the Jacobian of $\vg$ at $\va$ and $\vert \cdot \vert$ is the absolute value of the determinant;
   \item linearity of expectation---$\E[ \mA Y + \mB Z + \vc ] = \mA \E[Y] + \mB \E[Z] + \vc$;
   \item the \emph{univariate} Gaussian density (\cref{eqn:univariate_density}); and
   \item any linear algebraic identities that you want.
 \end{enumerate}
+
+\clearpage
+
+\begin{framed}
+  \textbf{Acknowledge your use of AI.}
+  Say briefly which AI tools you used on this problem set and for what
+  (e.g.\ ``asked ChatGPT to remind me how to invert a block-diagonal matrix'').
+  If you didn't use any, write ``None''.
+
+\begin{answer}
+  TODO
+\end{answer}
+\end{framed}
 
 
 \clearpage
